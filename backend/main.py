@@ -12,6 +12,7 @@ from datos import administrador, conexion, huella, sesion
 from esquemas import Consentimiento, Credenciales, Frase, Intervencion, Modelo, Muestra, Participacion, SUS
 from esquemas import (Acceso, Cierre, Conocida, Desconocida, Identificador, ParticipanteCreado,
                       Puntaje, Revocacion, Sena, SesionCreada)
+from esquemas import RevisionLetra
 from motores import rutas_motores
 
 app = FastAPI(title="Copiloto", version="1.0")
@@ -55,8 +56,37 @@ def retirar(codigo: str):
         n = p["muestras_retiradas"]
         if n is None:
             n = db.execute("SELECT fn_revocar_consentimiento(%s) AS n", (codigo,)).fetchone()["n"]
+            n += db.execute("""DELETE FROM revision_letra WHERE id_participante =
+                            (SELECT id_participante FROM participante WHERE codigo=%s)""", (codigo,)).rowcount
             db.execute("UPDATE participante SET muestras_retiradas=%s WHERE codigo=%s", (n, codigo))
     return {"constancia": f"Consentimiento revocado para {codigo}", "muestras_eliminadas": n}
+
+
+@api.post("/letter-reviews", status_code=201, response_model=Identificador)
+def revisar_letra(datos: RevisionLetra):
+    with conexion() as db:
+        participante = db.execute("""SELECT p.id_participante FROM participante p
+            WHERE codigo=%s AND estado='activo' AND EXISTS
+            (SELECT 1 FROM consentimiento c WHERE c.id_participante=p.id_participante
+             AND c.fecha_revocacion IS NULL) FOR SHARE""", (datos.id_participante,)).fetchone()
+        if not participante:
+            raise HTTPException(403, "Consentimiento vigente requerido")
+        actual = sesion(db, datos.session_id, True)
+        if actual["fin"] or not actual["id_version"]:
+            raise HTTPException(409, "Se requiere una sesión activa con modelo")
+        if not any(datos.vector):
+            raise HTTPException(422, "Faltan los puntos de la mano")
+        row = db.execute("""INSERT INTO revision_letra
+            (id,id_participante,id_version,predicha,confirmada,vector,permiso)
+            VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING RETURNING id""",
+            (datos.id, participante["id_participante"], actual["id_version"], datos.predicha,
+             datos.confirmada, datos.vector, datos.permiso)).fetchone()
+        if not row and not db.execute("""SELECT 1 FROM revision_letra WHERE id=%s AND id_participante=%s
+            AND id_version=%s AND predicha=%s AND confirmada=%s AND vector=%s::real[]""",
+            (datos.id, participante["id_participante"], actual["id_version"], datos.predicha,
+             datos.confirmada, datos.vector)).fetchone():
+            raise HTTPException(409, "La revisión ya existe con otros datos")
+    return {"id": str(datos.id)}
 
 
 @api.post("/sessions", status_code=201, response_model=SesionCreada)
@@ -122,6 +152,24 @@ def encuesta(datos: SUS):
 def catalogo(db):
     return db.execute("""SELECT id_sena::text AS id,glosa,coalesce(descripcion,'') AS descripcion,archivo_animacion AS animacion
                       FROM sena WHERE activa ORDER BY glosa""").fetchall()
+
+
+@api.get("/recognized-signs", response_model=list[Sena])
+def reconocibles(admin: int = Depends(administrador)):
+    from motores import clasificador, directorio_modelo
+    with conexion() as db:
+        version = db.execute("SELECT nombre FROM version_modelo WHERE vigente").fetchone()
+        if not version:
+            return []
+        entradas = {s["glosa"].casefold(): s for s in catalogo(db)}
+    try:
+        _, etiquetas = clasificador(directorio_modelo(version["nombre"]))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(503, "No se pudo cargar el clasificador vigente") from exc
+    return [entradas.get(e.casefold(), {"id": "modelo:" + e, "glosa": e,
+            "descripcion": "", "animacion": None}) for e in etiquetas]
 
 
 @api.post("/translate", response_model=list[Conocida | Desconocida])

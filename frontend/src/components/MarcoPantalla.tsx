@@ -5,7 +5,8 @@ import { useLocation } from 'react-router';
 export function MarcoPantalla({
   titulo,
   children,
-}: PropsWithChildren<{ titulo: string }>) {
+  clase = '',
+}: PropsWithChildren<{ titulo: string; clase?: string }>) {
   const encabezado = useRef<HTMLHeadingElement>(null);
   const { pathname } = useLocation();
 
@@ -14,7 +15,7 @@ export function MarcoPantalla({
   }, [pathname, titulo]);
 
   return (
-    <section className="panel space-y-6" aria-labelledby="titulo-pantalla">
+    <section className={`panel space-y-6 ${clase}`} aria-labelledby="titulo-pantalla">
       <h1
         ref={encabezado}
         id="titulo-pantalla"

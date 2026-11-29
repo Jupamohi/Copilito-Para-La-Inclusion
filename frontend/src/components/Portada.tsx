@@ -9,7 +9,7 @@ export function Marca() {
 
 export function Cabecera() {
   const { pathname } = useLocation();
-  const ocultarProbar = /^\/(consentimiento|preparacion|conversacion)\/*$/i.test(pathname);
+  const ocultarProbar = /^\/(consentimiento|preparacion|conversacion|cierre)\/*$/i.test(pathname);
   return <header className="barra"><div className="ancho fila">
     <Marca />
     <nav aria-label="Principal"><Link to="/">Inicio</Link><NavLink to="/como-funciona">Cómo funciona</NavLink><NavLink to="/nosotros">Nosotros</NavLink><NavLink to="/privacidad">Privacidad</NavLink></nav>

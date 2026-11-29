@@ -1,0 +1,16 @@
+ .catalogo-lateral{display:none}
+main.contenedor:has(.catalogo-admin){max-width:100%;padding:0}
+.catalogo-admin{display:grid;grid-template-columns:minmax(195px,18%) minmax(0,1fr);background:linear-gradient(135deg,#e4f6ee,#f4f9f7)}
+.catalogo-admin>nav{display:flex;flex-flow:column;align-items:stretch;justify-content:flex-start;border:0;border-radius:0;background:linear-gradient(155deg,#024e3d,#073f35);padding:2rem 1rem;color:white;gap:.7rem}
+.catalogo-admin .catalogo-lateral{display:block;margin:1rem auto}.catalogo-admin nav a{color:white;text-decoration:none;padding:.9rem}.catalogo-admin nav a.active,.catalogo-admin nav a[aria-current=page]{background:#29785d}.catalogo-admin nav img{width:min(100%,16rem)}.catalogo-admin nav button{margin:1rem 0}
+.catalogo-panel{position:relative;min-width:0;border:0;background:transparent;padding:clamp(1rem,2.6vw,3rem)}
+.catalogo-panel>h1,.catalogo-panel>p{max-width:74%;margin-bottom:.5rem}
+.catalogo-mascota{position:absolute;right:3%;top:.4rem;width:min(21%,14rem);pointer-events:none}
+.catalogo-cifras,.catalogo-herramientas{display:flex;flex-wrap:wrap;gap:.8rem}.catalogo-cifras{margin:1.3rem 22% 1.25rem 0}
+.catalogo-cifras>div,.catalogo-fichas>li,.catalogo-herramientas{background:white;border:1px solid #cce1d8;border-radius:1rem;box-shadow:0 3px 12px #164a3810;padding:1rem}
+.catalogo-cifras>div{flex:1}.catalogo-cifras strong{display:block;font-size:1.7rem;color:#075944}
+.catalogo-herramientas input{flex:1;min-width:min(12rem,100%)}.catalogo-herramientas select{width:auto}
+.catalogo-fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;margin:1rem 0}.catalogo-fichas.lista{grid-template-columns:1fr}
+.catalogo-fichas li{display:flex;align-items:center;gap:1rem}.catalogo-letra{align-self:stretch;display:grid;place-items:center;min-width:4.5rem;background:linear-gradient(135deg,#e4f6e9,#bce6d0);color:#07553c;font-size:2.2rem;font-weight:700;border-radius:.8rem}
+.catalogo-fichas small{background:#dcf2e7;padding:.15rem .6rem;border-radius:1rem}.catalogo-fichas h2{font-size:1.25rem;font-weight:700;margin:.4rem 0}.catalogo-fichas p{font-size:.9rem}
+@media(max-width:760px){.catalogo-admin{display:block}.catalogo-admin>nav{flex-flow:row wrap;align-items:center;padding:.6rem}.catalogo-admin nav .catalogo-lateral{display:none}.catalogo-admin nav button{margin:0}.catalogo-cifras{margin-right:0}.catalogo-mascota{max-width:5rem}}

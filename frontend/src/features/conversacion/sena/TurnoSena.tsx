@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { textos } from '../../../i18n/textos';
 import { adaptarManos } from '../../../lib/mediapipe/adaptarManos';
@@ -8,8 +8,9 @@ import type { DetectedHand } from '../../../lib/vector';
 import { AvisoCamara } from '../../dispositivos/AvisoCamara';
 import { camaraVisible, useCamara } from '../../dispositivos/useCamara';
 import { IconoConversacion as Icono } from '../IconoConversacion';
-import { permitePredecir } from './maquina';
-import { useTurnoSena } from './useTurnoSena';
+import { useEstado } from '../../../app/estado';
+import { landmarksToVector } from '../../../lib/vector';
+import { hablarEnEspanol } from '../../../lib/tts';
 
 const contenido = textos.sena;
 const porcentaje = new Intl.NumberFormat('es-CO', {
@@ -26,10 +27,33 @@ export function TurnoSena({
   sessionId: string;
   camaraId: string | null;
 }) {
-  const { estado, reconocer, confirmar, descartar } = useTurnoSena(sessionId);
+  const { api, dispatch, estado: { participante } } = useEstado();
+  const permiso = useRef(false);
+  const [acepta, aceptar] = useState(false);
+  const [muestra, seleccionar] = useState<{id:string; predicha:string; vector:number[]} | null>(null);
+  const [correccion, corregir] = useState('');
+  const [enviando, enviar] = useState(false);
+  const [mensajeRevision, informar] = useState('');
+  async function guardar(confirmada: string) {
+    if (!permiso.current || !muestra || !participante || enviando) return;
+    enviar(true);
+    try {
+      await api.revisarLetra({ ...muestra, confirmada, permiso: 'entrenamiento-v1',
+        session_id: sessionId, id_participante: participante });
+      seleccionar(null);
+      corregir('');
+      informar('Muestra guardada para revisión.');
+    } catch {
+      informar('No se pudo guardar la muestra. Comprueba la conexión y el consentimiento antes de reintentar.');
+    } finally { enviar(false); }
+  }
+  const [texto, escribir] = useState('');
+  const [lectura, mostrar] = useState('Esperando una mano');
+  const [tamano, ajustar] = useState(36);
+  const [aviso, avisar] = useState('');
+  const voz = useRef<(() => void) | undefined>();
+  useEffect(() => () => voz.current?.(), []);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const resultadoVisible = useRef<HTMLHeadingElement>(null);
-  const botonReconocer = useRef<HTMLButtonElement>(null);
   const ultima = useRef<{ manos: DetectedHand[]; tiempo: number } | null>(null);
 
   const dibujar = useCallback(
@@ -51,32 +75,67 @@ export function TurnoSena({
   } = useCamara(camaraId, dibujar);
   const visible = camaraVisible(camara);
   const falloCamara = !visible && camara.fase !== 'solicitando';
-  const puedeReconocer =
-    camara.fase === 'evaluada' &&
-    camara.luzSuficiente &&
-    camara.manos > 0 &&
-    permitePredecir(estado);
-  const resultado =
-    estado.fase === 'verificar' || estado.fase === 'confirmada'
-      ? estado.resultado
-      : null;
-  const latencia =
-    estado.fase === 'rechazada' ? estado.latenciaMs : resultado?.latenciaMs;
-
   useEffect(() => {
-    if (estado.fase === 'verificar' || estado.fase === 'confirmada')
-      resultadoVisible.current?.focus();
-    if (estado.fase === 'rechazada' || estado.fase === 'error')
-      botonReconocer.current?.focus();
-  }, [estado.fase]);
-
-  function iniciarPrediccion() {
-    if (!puedeReconocer) return;
-    const captura = ultima.current;
-    const vigente =
-      captura && performance.now() - captura.tiempo <= vigenciaCapturaMs;
-    void reconocer(vigente ? captura.manos : []);
-  }
+    if (!visible) return;
+    const control = new AbortController();
+    let anterior = '';
+    let escrita = '';
+    let ocupado = false;
+    let ausencias = 0;
+    let siguiente = 0;
+    async function leer() {
+      const captura = ultima.current;
+      if (!captura?.manos.length || performance.now() - captura.tiempo > vigenciaCapturaMs) {
+        anterior = '';
+        if (++ausencias >= 2) {
+          escrita = '';
+          mostrar('Esperando una mano');
+        }
+        return;
+      }
+      ausencias = 0;
+      if (ocupado || performance.now() < siguiente) return;
+      ocupado = true;
+      const inicio = performance.now();
+      try {
+        const vector = landmarksToVector(captura.manos);
+        const respuesta = await api.predecir({ session_id: sessionId, vector }, control.signal);
+        if (control.signal.aborted || !ultima.current?.manos.length || performance.now() - ultima.current.tiempo > vigenciaCapturaMs) return;
+        const letra = respuesta.seña?.trim() || '';
+        if (!respuesta.aceptada || !letra) {
+          anterior = '';
+          mostrar('Mantén la mano quieta un instante');
+          return;
+        }
+        mostrar(letra + ' · ' + porcentaje.format(respuesta.confianza));
+        if (anterior === letra && escrita !== letra) {
+          escrita = letra;
+          const predicha = letra.toUpperCase();
+          if (permiso.current && /^[A-ZÑ]$/.test(predicha)) {
+            const capturaParaRevision = { id: crypto.randomUUID(), predicha, vector: Array.from(vector) };
+            seleccionar(pendiente => pendiente ?? capturaParaRevision);
+          }
+          const valor = respuesta.texto?.trim() || letra;
+          escribir(previo => previo + valor);
+          dispatch({ type: 'confirmarIntervencion', sesionId: sessionId, datos: {
+            interlocutor: 'sordo', tipo: 'seña', texto: valor, confianza: respuesta.confianza,
+            confirmada: true, latencia_ms: Math.round(performance.now() - inicio),
+          } });
+        }
+        anterior = letra;
+      } catch {
+        if (!control.signal.aborted) {
+          anterior = '';
+          mostrar('No se pudo consultar el reconocedor. Reintentando…');
+          siguiente = performance.now() + 3000;
+        }
+      } finally {
+        ocupado = false;
+      }
+    }
+    const reloj = window.setInterval(() => void leer(), 500);
+    return () => { control.abort(); window.clearInterval(reloj); };
+  }, [api, dispatch, sessionId, visible]);
 
   return (
     <>
@@ -89,7 +148,7 @@ export function TurnoSena({
           aria-labelledby="titulo-captura"
         >
           <h2 id="titulo-captura">
-            <Icono nombre="camara" /> {contenido.captura}
+            <Icono nombre="camara" /> Cámara en vivo
           </h2>
           <div className="sala-video">
             <div className="sala-video-directo" hidden={!visible}>
@@ -112,22 +171,8 @@ export function TurnoSena({
               <AvisoCamara camara={camara} />
             </div>
           </div>
-          <p className="sala-instrucciones">{contenido.instrucciones}</p>
+          <p className="sala-instrucciones">Haz una letra y mantén la mano quieta. Para repetirla, retira la mano un instante.</p>
           <div className="sala-controles">
-            <button
-              type="button"
-              className="boton"
-              ref={botonReconocer}
-              disabled={!puedeReconocer}
-              onClick={iniciarPrediccion}
-            >
-              <Icono nombre="reproducir" />
-              {estado.fase === 'prediciendo'
-                ? contenido.analizando
-                : estado.fase === 'error'
-                  ? textos.dispositivos.reintentar
-                  : contenido.reconocer}
-            </button>
             {falloCamara && (
               <button
                 type="button"
@@ -158,104 +203,51 @@ export function TurnoSena({
           aria-labelledby="titulo-resultado"
         >
           <h2 id="titulo-resultado">
-            <Icono nombre="brillo" /> {contenido.resultado}
+            <Icono nombre="brillo" /> Lo que entendí
           </h2>
-          {!resultado && estado.fase === 'lista' && (
-            <div className="sala-espera">
-              <Icono nombre="mano" />
-              <h3>Esperando reconocimiento</h3>
-              <p>
-                Mantén las manos visibles y selecciona «{contenido.reconocer}».
-              </p>
-            </div>
-          )}
-          {!resultado && (
-            <dl>
-              <dt>{contenido.glosa}</dt>
-              <dd>—</dd>
-              <dt>{contenido.texto}</dt>
-              <dd>—</dd>
-            </dl>
-          )}
-          <p
-            role="status"
-            aria-atomic="true"
-            className={
-              estado.fase === 'prediciendo' || estado.fase === 'rechazada'
-                ? undefined
-                : 'sr-only'
-            }
-          >
-            {estado.fase === 'prediciendo'
-              ? contenido.analizando
-              : estado.fase === 'rechazada'
-                ? contenido.noReconocida
-                : ''}
-          </p>
-          {estado.fase === 'error' && (
-            <p className="aviso aviso-error" role="alert">
-              {estado.mensaje}
-            </p>
-          )}
-          {resultado && (
-            <div className="space-y-3">
-              <h3
-                className="text-lg font-semibold"
-                tabIndex={-1}
-                ref={resultadoVisible}
-              >
-                {estado.fase === 'verificar'
-                  ? contenido.verifique
-                  : contenido.confirmada}
-              </h3>
-              <dl className="space-y-2">
-                <div>
-                  <dt className="font-semibold">{contenido.glosa}</dt>
-                  <dd>{resultado.glosa}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">{contenido.texto}</dt>
-                  <dd>{resultado.texto}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">{contenido.confianza}</dt>
-                  <dd>{porcentaje.format(resultado.confianza)}</dd>
-                </div>
-              </dl>
-              {estado.fase === 'verificar' && (
-                <div className="flex flex-wrap gap-3">
-                  <button type="button" className="boton" onClick={confirmar}>
-                    {contenido.confirmar}
-                  </button>
-                  <button
-                    type="button"
-                    className="boton boton-secundario"
-                    onClick={() => {
-                      descartar();
-                      window.requestAnimationFrame(() =>
-                        botonReconocer.current?.focus(),
-                      );
-                    }}
-                  >
-                    {contenido.descartar}
-                  </button>
-                </div>
-              )}
-              {estado.fase === 'confirmada' && (
-                <p role="status" aria-atomic="true">
-                  <span aria-hidden="true">
-                    {estado.voz === 'reproduciendo'
-                      ? '🔊'
-                      : estado.voz === 'terminada'
-                        ? '✓'
-                        : 'ℹ'}
-                  </span>{' '}
-                  {contenido.voz[estado.voz]}
-                </p>
-              )}
-            </div>
-          )}
-          {latencia !== undefined && <p>{contenido.latencia(latencia)}</p>}
+          <div className="sala-controles" aria-label="Tamaño del texto">
+            <button className="boton boton-secundario" aria-label="Reducir texto" disabled={tamano <= 24} onClick={() => ajustar(tamano - 6)}>A−</button>
+            <button className="boton boton-secundario" aria-label="Ampliar texto" disabled={tamano >= 60} onClick={() => ajustar(tamano + 6)}>A+</button>
+          </div>
+          <textarea aria-label="Texto reconocido" rows={3} placeholder="Aquí aparecerán tus letras" style={{fontSize: tamano, width:'100%', padding:'0.5em', borderRadius:12}} value={texto} onChange={e => escribir(e.target.value)} />
+          <p role="status"><strong>Lectura actual</strong> · {visible ? lectura : 'Cámara inactiva'}</p>
+          <div className="sala-controles">
+            <button className="boton boton-secundario" onClick={() => escribir(t => t + ' ')}>Espacio</button>
+            <button className="boton boton-secundario" disabled={!texto} onClick={() => escribir(t => t.slice(0,-1))}>Borrar</button>
+            <button className="boton boton-secundario" disabled={!texto} onClick={() => escribir('')}>Limpiar todo</button>
+            <button className="boton boton-secundario" disabled={!texto} onClick={async () => {
+              try { await navigator.clipboard.writeText(texto); avisar('Texto copiado'); }
+              catch { avisar('Selecciona el texto para copiarlo manualmente'); }
+            }}>Copiar</button>
+            <button className="boton" disabled={!texto} onClick={() => {
+              voz.current?.();
+              voz.current = hablarEnEspanol(texto, estado => avisar(contenido.voz[estado]));
+            }}>Escuchar</button>
+          </div>
+          <p role="status">{aviso}</p>
+          {participante && <section aria-label="Revisión voluntaria de letras">
+            <h3>Ayudar a mejorar el reconocimiento</h3>
+            <label><input type="checkbox" checked={acepta} disabled={enviando} onChange={e => {
+              permiso.current = e.target.checked;
+              aceptar(e.target.checked);
+              seleccionar(null);
+              corregir('');
+              informar('');
+            }} /> Autorizo guardar los puntos de mi mano, la letra detectada, mi respuesta y la versión del modelo para entrenar futuras versiones.</label>
+            {acepta && <p>Puedes omitir cada muestra. Al retirar tu consentimiento se eliminan las muestras guardadas.</p>}
+            {acepta && !muestra && <p>Haz una letra para revisarla.</p>}
+            {acepta && muestra && <fieldset disabled={enviando}>
+              <legend>¿Hiciste la letra {muestra.predicha}?</legend>
+              <button className="boton" onClick={() => guardar(muestra.predicha)}>Es correcta</button>
+              <label> Letra que hiciste <select value={correccion} onChange={e => corregir(e.target.value)}>
+                <option value="">Selecciona la letra</option>
+                {Array.from('ABCDEFGHIJKLMNÑOPQRSTUVWXYZ').filter(l => l !== muestra.predicha).map(l => <option key={l}>{l}</option>)}
+              </select></label>
+              <button className="boton boton-secundario" disabled={!correccion} onClick={() => guardar(correccion)}>Guardar corrección</button>
+              <button className="boton boton-secundario" onClick={() => { seleccionar(null); corregir(''); informar('Muestra omitida.'); }}>Omitir</button>
+            </fieldset>}
+            <p role="status">{enviando ? 'Guardando muestra…' : mensajeRevision}</p>
+          </section>}
         </section>
       </div>
     </>

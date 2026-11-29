@@ -18,11 +18,15 @@ $clave = Get-Content -LiteralPath (Join-Path $config.directorio $archivo) | Conv
 $anterior = $env:PGPASSWORD
 $urlAnterior = $env:DATABASE_URL
 $sttAnterior = $env:COPILOTO_STT
+$modelosAnterior = $env:COPILOTO_MODELOS
 Push-Location $PSScriptRoot
 try {
     $env:PGPASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
     $env:DATABASE_URL = "postgresql://$usuario@127.0.0.1:$($config.puerto)/copiloto_dev"
     $env:COPILOTO_STT = $config.stt
+    if (-not $env:COPILOTO_MODELOS) {
+        $env:COPILOTO_MODELOS = Join-Path $PSScriptRoot "modelos-locales"
+    }
     if ($CrearAdmin) {
         & .\.venv\Scripts\python.exe crear_admin.py
     } else {
@@ -34,5 +38,6 @@ try {
     $env:PGPASSWORD = $anterior
     $env:DATABASE_URL = $urlAnterior
     $env:COPILOTO_STT = $sttAnterior
+    $env:COPILOTO_MODELOS = $modelosAnterior
 }
 exit $resultado

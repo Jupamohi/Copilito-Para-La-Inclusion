@@ -89,6 +89,7 @@ export function crearClienteHttp({
   const sesion = (id: string) => `/sessions/${encodeURIComponent(id)}`;
 
   return {
+    revisarLetra: datos => solicitar('/letter-reviews', { metodo: 'POST', datos }),
     aceptarConsentimiento: (datos) =>
       solicitar('/consents', { metodo: 'POST', datos }),
     revocarConsentimiento: (id) =>
@@ -136,6 +137,7 @@ export function crearClienteHttp({
     exportarSesion: (id) => solicitar(`${sesion(id)}/export`, { texto: true }),
     iniciarSesionAdmin: (datos) =>
       solicitar('/auth/login', { metodo: 'POST', datos }),
+    listarReconocibles: token => solicitar('/recognized-signs', { token }),
     listarSenas: (token) => solicitar('/signs', { token }),
     async cargarMuestra(token, { id_sena, id_participante, vector }) {
       validarVector(vector);

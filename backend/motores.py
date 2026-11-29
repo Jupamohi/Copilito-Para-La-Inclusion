@@ -9,28 +9,69 @@ from esquemas import Prediccion, ResultadoPrediccion, Transcripcion
 rutas_motores = APIRouter()
 
 
+FORMATO_MANO = "mano_muneca_escala_maxima"
+
+
 def directorio_modelo(version):
     raiz = os.getenv("COPILOTO_MODELOS")
     if not raiz or Path(version).name != version or version in (".", ".."):
         raise HTTPException(503, "Configure el directorio y la versión del modelo")
     base = Path(raiz).resolve()
     carpeta = (base / version).resolve()
-    if carpeta.parent != base or not all((carpeta / f).is_file() for f in ("modelo.onnx", "etiquetas.json")):
-        raise HTTPException(503, "Faltan el clasificador ONNX o sus etiquetas")
+    if carpeta.parent != base:
+        raise HTTPException(503, "Directorio de modelo inválido")
+    if not (carpeta / "etiquetas.json").is_file():
+        raise HTTPException(503, "Falta etiquetas.json con las clases en orden de entrenamiento")
+    if not any((carpeta / archivo).is_file() for archivo in ("modelo.onnx", "modelo.keras")):
+        raise HTTPException(503, "Falta el clasificador ONNX o Keras")
     return carpeta
+
+
+def cargar_onnx(archivo):
+    import numpy as np
+    import onnxruntime as ort
+
+    motor = ort.InferenceSession(str(archivo), providers=["CPUExecutionProvider"])
+    entradas = motor.get_inputs()
+    if len(entradas) != 1 or entradas[0].type != "tensor(float)" or len(entradas[0].shape) != 2 or entradas[0].shape[-1] != 126:
+        raise ValueError("Se requiere una entrada float32 de 126 valores")
+    nombre = entradas[0].name
+
+    def inferir(vector):
+        return motor.run(None, {nombre: np.asarray([vector], dtype=np.float32)})[0]
+
+    return inferir
+
+
+def cargar_keras(carpeta, cantidad_clases):
+    from motores_keras import cargar_modelo, inferir_una_mano
+
+    configuracion = json.loads((carpeta / "entrada.json").read_text(encoding="utf-8"))
+    if configuracion != {"formato": FORMATO_MANO}:
+        raise ValueError("Confirme que la CNN usa la normalización de mano de Copiloto")
+    modelo = cargar_modelo(carpeta / "modelo.keras")
+    if modelo.output_shape != (None, cantidad_clases):
+        raise ValueError("La cantidad de etiquetas debe coincidir con la salida de la CNN")
+
+    def inferir(vector):
+        return inferir_una_mano(modelo, vector)
+
+    return inferir
 
 
 @lru_cache(maxsize=2)
 def clasificador(carpeta):
-    import onnxruntime as ort
     etiquetas = json.loads((carpeta / "etiquetas.json").read_text(encoding="utf-8"))
     if not isinstance(etiquetas, list) or not etiquetas or not all(isinstance(e, str) and e.strip() for e in etiquetas):
         raise ValueError("Etiquetas inválidas")
-    motor = ort.InferenceSession(str(carpeta / "modelo.onnx"), providers=["CPUExecutionProvider"])
-    entradas = motor.get_inputs()
-    if len(entradas) != 1 or entradas[0].type != "tensor(float)" or len(entradas[0].shape) != 2 or entradas[0].shape[-1] != 126:
-        raise ValueError("Se requiere una entrada float32 de 126 valores")
-    return motor, etiquetas
+    archivo_onnx = carpeta / "modelo.onnx"
+    if archivo_onnx.is_file():
+        inferir = cargar_onnx(archivo_onnx)
+    else:
+        if len(set(etiquetas)) != len(etiquetas):
+            raise ValueError("Las etiquetas de Keras deben ser únicas")
+        inferir = cargar_keras(carpeta, len(etiquetas))
+    return inferir, etiquetas
 
 
 @rutas_motores.post("/predict", response_model=ResultadoPrediccion)
@@ -45,13 +86,15 @@ def predecir(datos: Prediccion):
     carpeta = directorio_modelo(modelo["nombre"])
     try:
         import numpy as np
-        motor, etiquetas = clasificador(carpeta)
-        salida = np.asarray(motor.run(None, {motor.get_inputs()[0].name: np.asarray([datos.vector], dtype=np.float32)})[0])
+        inferir, etiquetas = clasificador(carpeta)
+        salida = np.asarray(inferir(datos.vector))
         if salida.shape != (1, len(etiquetas)) or not np.isfinite(salida).all() or np.any(salida < 0) or np.any(salida > 1):
             raise ValueError("Se esperaban probabilidades por clase")
         indice = int(np.argmax(salida[0]))
         confianza = float(salida[0, indice])
         return {"seña": etiquetas[indice], "confianza": confianza, "aceptada": confianza >= float(modelo["umbral_confianza"])}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(503, "Clasificador ausente o incompatible") from exc
 

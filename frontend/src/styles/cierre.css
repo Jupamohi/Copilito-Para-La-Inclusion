@@ -1,0 +1,174 @@
+.pantalla-resumen {
+  background: linear-gradient(to bottom, transparent 85%, var(--color-fondo)),
+    radial-gradient(ellipse at 50% 28%, #edf9f4, transparent 72%),
+    linear-gradient(120deg, #e2f7f0, #dff5ef 80%, var(--color-fondo));
+  padding: clamp(1rem, 2.4vw, 2rem) clamp(.85rem, 3vw, 2rem);
+}
+
+.pantalla-resumen > .panel {
+  margin-inline: auto;
+  max-width: 74rem;
+}
+
+.resumen-panel {
+  --resumen-verde: #076047;
+  --resumen-mint: #e1f5eb;
+  --resumen-suave: #edf6f3;
+  --resumen-borde: #bacfc8;
+  position: relative;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 0;
+  border-radius: 1.7rem;
+  box-shadow: 0 .55rem 1.25rem #144c3d24;
+  color: var(--color-tinta);
+}
+
+.resumen-panel > * { margin-block: 0; }
+.resumen-panel > * + * { margin-block-start: 1.15rem; }
+
+.resumen-panel h1 {
+  position: relative;
+  padding-inline-start: 1.9rem;
+  margin-block-end: .2rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -.03em;
+}
+
+.resumen-panel h1::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto -1.6rem .15rem;
+  width: .5rem;
+  border-radius: 1rem;
+  background: #76cba2;
+}
+
+.resumen-panel > .resumen-subtitulo {
+  margin-block-start: .35rem;
+  padding-inline-start: 1.9rem;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: #365761;
+}
+
+.resumen-panel > .resumen-gato {
+  position: absolute;
+  inset-block-start: .15rem;
+  inset-inline-end: 2rem;
+  margin: 0;
+  width: clamp(10rem, 23%, 17.5rem);
+  height: auto;
+  pointer-events: none;
+}
+
+.resumen-panel .sala-icono {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+.resumen-estado, .resumen-privacidad {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .7rem clamp(.75rem, 2vw, 1.5rem);
+  border-radius: 1rem;
+  background: var(--resumen-mint);
+}
+
+.resumen-panel > .resumen-estado { margin-block-start: 1.6rem; }
+.resumen-estado h2 { color: var(--resumen-verde); font-size: 1.25rem; font-weight: 800; }
+.resumen-confirmacion, .resumen-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.resumen-confirmacion {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #198253;
+  color: white;
+}
+.resumen-icono {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1.15rem;
+  background: #d7f1e5;
+  color: var(--resumen-verde);
+}
+
+.resumen-datos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.resumen-datos > div {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background: var(--resumen-suave);
+  padding: .8rem clamp(.7rem, 2vw, 1.3rem);
+  border-radius: 1rem;
+}
+.resumen-datos dt, .resumen-interlocutor { font-weight: 750; }
+.resumen-datos dd { font-variant-numeric: tabular-nums; }
+
+.resumen-historial h2 {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 800;
+  margin-block-end: .65rem;
+}
+.resumen-historial h2 svg, .resumen-privacidad svg { color: var(--resumen-verde); }
+.resumen-registro {
+  padding: .7rem;
+  max-height: 14.5rem;
+  overflow-y: auto;
+  scrollbar-color: #83b3a1 var(--resumen-suave);
+  border: 1px solid var(--resumen-borde);
+  border-radius: 1rem;
+}
+.resumen-registro > p { padding: .5rem; }
+.resumen-registro ol { display: grid; gap: .5rem; }
+.resumen-registro li { display: flex; align-items: center; gap: .7rem; }
+.resumen-registro .resumen-icono { border-radius: 50%; }
+.resumen-mensaje {
+  flex: 1;
+  min-width: 0;
+  padding: .35rem 1rem;
+  border-radius: .85rem;
+  background: var(--resumen-suave);
+  white-space: pre-wrap;
+}
+.resumen-senas .resumen-mensaje { background: #d8f3e6; }
+
+.resumen-acciones { display: flex; flex-wrap: wrap; gap: .8rem; }
+.resumen-acciones .boton { gap: .6rem; justify-content: center; }
+.resumen-acciones .resumen-descarga {
+  margin-inline-start: auto;
+  background: var(--resumen-suave);
+  border-color: var(--resumen-borde);
+}
+.resumen-panel > .sr-only { margin: -1px; }
+
+@media (min-width: 841px) {
+  .resumen-panel h1, .resumen-subtitulo { padding-inline-end: 23%; }
+  .resumen-estado { padding-inline-end: 22%; }
+}
+@media (max-width: 840px) {
+  .resumen-panel > .resumen-gato {
+    position: static;
+    display: block;
+    margin: .25rem 0 -.7rem auto;
+  }
+  .resumen-panel > .resumen-estado { margin-block-start: 0; }
+  .resumen-datos > div { gap: .5rem; }
+}
+@media (max-width: 650px) {
+  .resumen-datos { grid-template-columns: 1fr; gap: .55rem; }
+  .resumen-acciones .boton { width: 100%; }
+}

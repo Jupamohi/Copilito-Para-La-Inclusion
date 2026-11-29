@@ -47,6 +47,11 @@ export type Modelo = {
 export type RespuestaSus = 1 | 2 | 3 | 4 | 5;
 
 export interface Api {
+  revisarLetra(datos: {
+    id: string; session_id: string; id_participante: string;
+    predicha: string; confirmada: string; vector: readonly number[];
+    permiso: 'entrenamiento-v1';
+  }): Promise<{ id: string }>;
   aceptarConsentimiento(
     datos: Consentimiento,
   ): Promise<{ id_participante: string }>;
@@ -67,6 +72,7 @@ export interface Api {
   ): Promise<{ id: string }>;
   exportarSesion(id: string): Promise<string>;
   iniciarSesionAdmin(datos: Credenciales): Promise<{ token: string }>;
+  listarReconocibles(token: string): Promise<Sena[]>;
   listarSenas(token: string): Promise<Sena[]>;
   cargarMuestra(token: string, datos: Muestra): Promise<{ id: string }>;
   consultarModelo(token: string): Promise<Modelo>;

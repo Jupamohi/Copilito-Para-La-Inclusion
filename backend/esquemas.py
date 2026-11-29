@@ -61,6 +61,16 @@ class Desconocida(Datos):
     fuera_de_vocabulario: Literal[True]
 
 
+class RevisionLetra(Datos):
+    id: UUID
+    session_id: UUID
+    id_participante: Annotated[str, StringConstraints(min_length=1, max_length=64)]
+    predicha: Annotated[str, StringConstraints(pattern=r"^[A-ZÑ]$")]
+    confirmada: Annotated[str, StringConstraints(pattern=r"^[A-ZÑ]$")]
+    permiso: Literal["entrenamiento-v1"]
+    vector: Vector
+
+
 class ResultadoPrediccion(Datos):
     seña: str
     confianza: Unidad

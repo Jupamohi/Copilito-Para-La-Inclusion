@@ -140,6 +140,9 @@ export function crearMock({
       );
       return { duracion_ms: sesion.duracion_ms };
     },
+    async revisarLetra() {
+      throw new Error('Las muestras requieren conexión con el servidor.');
+    },
     async predecir({ session_id, vector }, signal) {
       signal?.throwIfAborted();
       validarVector(vector);
@@ -180,6 +183,7 @@ export function crearMock({
       adminAutenticado = true;
       return { token: tokenDemo };
     },
+    async listarReconocibles() { return []; },
     async listarSenas(token) {
       requerirAdmin(token);
       return catalogo.map((sena) => ({ ...sena }));

@@ -27,7 +27,7 @@ function Layout() {
         {textos.saltar}
       </a>
       <Cabecera />
-      <main className={pathname === '/' ? 'inicio' : consentimiento ? 'pantalla-consentimiento' : 'contenedor py-10'} id="contenido" tabIndex={-1}>
+      <main className={pathname === '/' ? 'inicio' : consentimiento ? 'pantalla-consentimiento' : /^\/cierre\/*$/i.test(pathname) ? 'pantalla-resumen' : 'contenedor py-10'} id="contenido" tabIndex={-1}>
         <Outlet />
       </main>
       <Pie />

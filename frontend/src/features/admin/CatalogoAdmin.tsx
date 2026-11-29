@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router';
 import { useEstado } from '../../app/estado';
+import { IconoConversacion as Icono } from '../conversacion/IconoConversacion';
+import '../../styles/catalogo.css';
 import { Avatar3D } from '../../components/avatar/Avatar3D';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
@@ -11,8 +13,14 @@ const contenido = textos.catalogoAdmin;
 export function CatalogoAdmin() {
   const token = useOutletContext<string>();
   const { api } = useEstado();
-  const { recurso, reintentar } = useRecursoAdmin(token, api.listarSenas);
+  const { recurso, reintentar } = useRecursoAdmin(token, api.listarReconocibles);
   const [seleccion, setSeleccion] = useState<string>();
+  const [buscar, filtrar] = useState('');
+  const [lista, cambiarVista] = useState(false);
+  const [orden, ordenar] = useState('az');
+  const entradas = recurso.fase === 'lista' ? recurso.datos.filter(e =>
+    e.glosa.toLocaleLowerCase().includes(buscar.trim().toLocaleLowerCase())
+  ).sort((a,b) => a.glosa.localeCompare(b.glosa, 'es') * (orden === 'az' ? 1 : -1)) : [];
   const vista = useRef<HTMLDivElement>(null);
   const sena =
     recurso.fase === 'lista'
@@ -24,20 +32,33 @@ export function CatalogoAdmin() {
   }, [sena]);
 
   return (
-    <MarcoPantalla titulo={textos.catalogo}>
+    <MarcoPantalla titulo={textos.catalogo} clase="catalogo-panel">
+      <img className="catalogo-mascota" src="/marca/gato-resumen.png" alt="" />
+      <p>Consulta el vocabulario que puede identificar el modelo vigente.</p>
       {recurso.fase !== 'lista' ? (
         <AvisoRecurso estado={recurso} reintentar={reintentar} />
       ) : recurso.datos.length ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-          <ul className="min-w-0 space-y-3">
-            {recurso.datos.map((entrada) => (
-              <li
-                key={entrada.id}
-                className="space-y-2 rounded-lg border border-borde p-3"
-              >
-                <h2 className="text-lg font-semibold">{entrada.glosa}</h2>
-                <p>{entrada.descripcion}</p>
-                <button
+        <div className="catalogo-contenido">
+          <div className="catalogo-cifras">
+            <div><strong>{recurso.datos.length}</strong>Señas del modelo</div>
+            <div><strong>{recurso.datos.filter(e => e.animacion).length}</strong>Con animación registrada</div>
+          </div>
+          <div className="catalogo-herramientas">
+            <input className="campo" type="search" aria-label="Buscar una seña" placeholder="Buscar una seña…" value={buscar} onChange={e => filtrar(e.target.value)} />
+            <select className="campo" aria-label="Ordenar por nombre" value={orden} onChange={e => ordenar(e.target.value)}>
+              <option value="az">Nombre (A–Z)</option><option value="za">Nombre (Z–A)</option>
+            </select>
+            <button className="boton boton-secundario" aria-pressed={lista} onClick={() => cambiarVista(!lista)}>Vista de lista</button>
+          </div>
+          {!entradas.length && <p role="status">Sin coincidencias.</p>}
+          <ul className={lista ? 'catalogo-fichas lista' : 'catalogo-fichas'}>
+            {entradas.map((entrada) => (
+              <li key={entrada.id}>
+                <div className="catalogo-letra" aria-hidden="true">{entrada.glosa.length === 1 ? entrada.glosa : <Icono nombre="mano" />}</div>
+                <div><small>{entrada.glosa.length === 1 ? 'Alfabeto LSC' : 'Vocabulario LSC'}</small>
+                <h2>{entrada.glosa}</h2>
+                {entrada.descripcion && <p>{entrada.descripcion}</p>}
+                {entrada.animacion ? (                <button
                   type="button"
                   className="boton boton-secundario"
                   aria-label={contenido.verSena(entrada.glosa)}
@@ -47,7 +68,7 @@ export function CatalogoAdmin() {
                   }}
                 >
                   {contenido.ver}
-                </button>
+                </button>) : <p>Sin animación registrada</p>}</div>
               </li>
             ))}
           </ul>

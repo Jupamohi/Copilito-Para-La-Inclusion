@@ -4,6 +4,8 @@ import { useEstado } from '../../app/estado';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
 import { useSolicitud } from '../../lib/useSolicitud';
+import { IconoConversacion as Icono } from '../conversacion/IconoConversacion';
+import '../../styles/cierre.css';
 
 const contenido = textos.resumen;
 const fecha = new Intl.DateTimeFormat('es-CO', {
@@ -37,6 +39,14 @@ function formatearDuracion(ms: number) {
     .join(', ');
 }
 
+function duracionDigital(ms: number) {
+  if (!Number.isFinite(ms) || ms < 0) return contenido.datoNoDisponible;
+  const segundos = Math.floor(ms / 1000);
+  return [Math.floor(segundos / 3600), Math.floor(segundos / 60) % 60, segundos % 60]
+    .map(unidad => String(unidad).padStart(2, '0'))
+    .join(':');
+}
+
 function descargarTexto(texto: string) {
   const url = URL.createObjectURL(
     new Blob([texto], { type: 'text/plain;charset=utf-8' }),
@@ -59,6 +69,7 @@ export function Cierre({ piloto }: { piloto: boolean }) {
   const descarga = useSolicitud();
   const [descargada, setDescargada] = useState(false);
   const resultado = useRef<HTMLHeadingElement>(null);
+  const [instanteResumen] = useState(Date.now);
   const cierre = estado.cierre;
   const id = estado.sesion?.session_id;
 
@@ -82,6 +93,24 @@ export function Cierre({ piloto }: { piloto: boolean }) {
     ...estado.intervencionesPendientes,
   ];
   const finalizando = cierre.fase === 'finalizando';
+  const duracion = cierre.fase === 'finalizada'
+    ? cierre.duracionMs
+    : fechaValida ? Math.max(0, instanteResumen - inicio.getTime()) : NaN;
+
+  function descargarVistaPrevia() {
+    const momento = fechaValida ? `${fecha.format(inicio)} · ${hora.format(inicio)}` : contenido.datoNoDisponible;
+    const mensajes = historial.map(({ interlocutor, texto }) =>
+      `${contenido.interlocutores[interlocutor]}: ${texto}`,
+    );
+    descargarTexto([
+      textos.cierre,
+      momento,
+      `${contenido.duracion}: ${duracionDigital(duracion)}`,
+      '',
+      ...mensajes,
+    ].join('\n'));
+    setDescargada(true);
+  }
 
   function exportar(sesionId: string) {
     setDescargada(false);
@@ -100,72 +129,71 @@ export function Cierre({ piloto }: { piloto: boolean }) {
   }
 
   return (
-    <MarcoPantalla titulo={textos.cierre}>
-      <section className="space-y-3" aria-labelledby="resumen-sesion">
-        <h2
-          ref={resultado}
-          id="resumen-sesion"
-          tabIndex={-1}
-          className="text-xl font-semibold"
-        >
-          {cierre.fase === 'finalizada'
-            ? contenido.finalizada
-            : contenido.datos}
-        </h2>
-        <dl className="grid grid-cols-1 gap-3 rounded-xl border border-borde bg-fondo p-4 sm:grid-cols-3">
-          <div>
-            <dt className="font-semibold">{contenido.fecha}</dt>
-            <dd>
-              {fechaValida ? (
-                <time dateTime={estado.sesion.inicio}>
-                  {fecha.format(inicio)}
-                </time>
-              ) : (
-                contenido.datoNoDisponible
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">{contenido.hora}</dt>
-            <dd>
-              {fechaValida ? (
-                <time dateTime={estado.sesion.inicio}>
-                  {hora.format(inicio)}
-                </time>
-              ) : (
-                contenido.datoNoDisponible
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">{contenido.duracion}</dt>
-            <dd>
-              {cierre.fase === 'finalizada'
-                ? formatearDuracion(cierre.duracionMs)
-                : contenido.duracionPendiente}
-            </dd>
-          </div>
-        </dl>
+    <MarcoPantalla titulo={textos.cierre} clase="resumen-panel">
+      <p className="resumen-subtitulo">
+        {cierre.fase === 'finalizada' ? 'Consulta los datos y el historial de tu sesión.' : 'Revisa tu sesión antes de finalizar.'}
+      </p>
+      <img
+        className="resumen-gato"
+        src="/marca/gato-resumen.png"
+        alt=""
+        width={1616}
+        height={973}
+      />
+      <section className="resumen-estado" aria-labelledby="resumen-sesion">
+        <span className="resumen-confirmacion"><Icono nombre="check" /></span>
+        <div>
+          <h2 ref={resultado} id="resumen-sesion" tabIndex={-1}>
+            {cierre.fase === 'finalizada' ? contenido.finalizada : 'Conversación lista para finalizar'}
+          </h2>
+          <p>{cierre.fase === 'finalizada' ? 'Ya puedes descargar el historial.' : 'Revisa el resumen y finaliza cuando estés listo.'}</p>
+        </div>
       </section>
-      <section aria-labelledby="historial-sesion" className="space-y-3">
-        <h2 id="historial-sesion" className="text-xl font-semibold">
-          {contenido.historial}
-        </h2>
-        {historial.length ? (
-          <ol className="space-y-2">
-            {historial.map((intervencion, indice) => (
-              <li className="rounded-lg border border-borde p-3" key={indice}>
-                <p className="font-semibold">
-                  {contenido.interlocutores[intervencion.interlocutor]}
-                </p>
-                <p className="whitespace-pre-wrap">{intervencion.texto}</p>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p>{contenido.historialVacio}</p>
-        )}
+      <dl className="resumen-datos">
+        <div>
+          <span className="resumen-icono"><Icono nombre="calendario" /></span>
+          <div>
+            <dt>{contenido.fecha}</dt>
+            <dd>{fechaValida ? <time dateTime={estado.sesion.inicio}>{fecha.format(inicio)}</time> : contenido.datoNoDisponible}</dd>
+          </div>
+        </div>
+        <div>
+          <span className="resumen-icono"><Icono nombre="reloj" /></span>
+          <div>
+            <dt>{contenido.hora}</dt>
+            <dd>{fechaValida ? <time dateTime={estado.sesion.inicio}>{hora.format(inicio)}</time> : contenido.datoNoDisponible}</dd>
+          </div>
+        </div>
+        <div>
+          <span className="resumen-icono"><Icono nombre="duracion" /></span>
+          <div>
+            <dt>{cierre.fase === 'finalizada' ? contenido.duracion : 'Duración estimada'}</dt>
+            <dd><span aria-hidden="true">{duracionDigital(duracion)}</span><span className="sr-only">{formatearDuracion(duracion)}</span></dd>
+          </div>
+        </div>
+      </dl>
+      <section aria-labelledby="historial-sesion" className="resumen-historial">
+        <h2 id="historial-sesion"><Icono nombre="chat" /> {contenido.historial}</h2>
+        <div className="resumen-registro" role="region" aria-labelledby="historial-sesion" tabIndex={historial.length ? 0 : undefined}>
+          {historial.length ? (
+            <ol role="list">
+              {historial.map((intervencion, indice) => (
+                <li key={indice} className={intervencion.interlocutor === 'sordo' ? 'resumen-senas' : undefined}>
+                  <span className="resumen-icono"><Icono nombre={intervencion.interlocutor === 'sordo' ? 'mano' : 'micro'} /></span>
+                  <div className="resumen-mensaje">
+                    <p className="resumen-interlocutor">{contenido.interlocutores[intervencion.interlocutor]}</p>
+                    <p>{intervencion.texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : <p>{contenido.historialVacio}</p>}
+        </div>
       </section>
+      <p className="resumen-privacidad">
+        <Icono nombre="escudo" />
+        <span><strong>Privacidad.</strong> Revisa el historial de esta sesión. Si lo descargas, se guarda una copia en tu dispositivo.</span>
+      </p>
       {cierre.fase === 'error' && (
         <p role="alert" className="aviso aviso-error">
           {cierre.mensaje}
@@ -190,7 +218,7 @@ export function Cierre({ piloto }: { piloto: boolean }) {
               ? contenido.descargaLista
               : ''}
       </p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="resumen-acciones">
         {cierre.fase === 'finalizada' ? (
           <>
             <button
@@ -199,6 +227,7 @@ export function Cierre({ piloto }: { piloto: boolean }) {
               disabled={descarga.cargando}
               onClick={() => exportar(id)}
             >
+              <Icono nombre="descarga" />
               {descarga.error
                 ? contenido.reintentarExportacion
                 : contenido.exportar}
@@ -226,13 +255,19 @@ export function Cierre({ piloto }: { piloto: boolean }) {
                 void finalizarSesion(id, estado.intervencionesPendientes)
               }
             >
+              <Icono nombre="check" />
               {cierre.fase === 'error'
                 ? contenido.reintentarCierre
                 : contenido.finalizar}
             </button>
             {!finalizando && (
-              <Link to="/conversacion">{contenido.volverConversacion}</Link>
+              <Link className="boton boton-secundario" to="/conversacion">
+                <Icono nombre="atras" /> {contenido.volverConversacion}
+              </Link>
             )}
+            <button type="button" className="boton boton-secundario resumen-descarga" disabled={finalizando} onClick={descargarVistaPrevia}>
+              <Icono nombre="descarga" /> Descargar resumen
+            </button>
           </>
         )}
       </div>

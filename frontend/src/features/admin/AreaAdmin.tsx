@@ -16,11 +16,12 @@ export function AreaAdmin() {
     return <Navigate to="/admin/login" state={{ desde: pathname }} replace />;
 
   return (
-    <div className="space-y-4">
+    <div className={pathname.replace(/\/+$/, '') === '/admin/catalogo' ? 'catalogo-admin' : 'space-y-4'}>
       <nav
         aria-label={textos.administracion.navegacion}
         className="flex flex-wrap items-center gap-2 rounded-xl border border-borde bg-superficie p-3"
       >
+        <strong className="catalogo-lateral">Panel de administración</strong>
         {seccionesAdmin.map(({ ruta, titulo }) => (
           <NavLink
             key={ruta}
@@ -32,6 +33,7 @@ export function AreaAdmin() {
             {titulo}
           </NavLink>
         ))}
+        <img className="catalogo-lateral" src="/marca/gato-libro.png" alt="" />
         <button
           type="button"
           className="boton boton-secundario sm:ml-auto"

@@ -217,3 +217,20 @@ Desde `frontend`, ejecute `npm.cmd run build`, `npm.cmd test` y `npm.cmd run lin
 - **Identidad y despliegue.** El prototipo utiliza el código aleatorio de participante para revocar y el UUID de sesión para acceder a operaciones de conversación. Los identificadores y URLs de sesión requieren confidencialidad. Para uso multiusuario en producción, vincule sesiones a una identidad autenticada, configure límites de solicitudes y tamaño de carga en el proxy antes de analizar multipart, TLS y tratamiento de registros. Los chequeos de tamaño del endpoint ocurren después de recibir el archivo. Los códigos históricos predecibles del volcado merecen revisión antes de exponer un despliegue previo.
 - **Migración.** Las muestras históricas de 63 componentes siguen en la base con su longitud original. Su conversión requiere conocer el lado de la mano y el preprocesamiento de origen. La migración no inventa la mitad faltante. La tabla guarda las muestras de entrenamiento. Revocar elimina esas muestras conforme a la función original; los turnos se guardan por sesión.
 
+
+## CNN de letras de una mano en Keras
+
+El archivo `lsc_letras.keras.zip` ya tiene el formato interno de Keras. Se copia con el nombre `modelo.keras`, conservando el contenido. Para la prueba local se usa `backend/modelos-locales/lsc-letras-v1`, excluida de Git. El script `backend/iniciar-local.ps1` usa `backend/modelos-locales` si `COPILOTO_MODELOS` no está definida.
+
+Desde `backend`, instala el motor opcional de inferencia.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-keras.txt
+```
+
+La red recibe una mano por muestra, con 21 puntos y tres coordenadas por punto. Devuelve 21 probabilidades en el orden de las clases del entrenamiento. Para activar la versión, coloca junto a `modelo.keras` los siguientes archivos.
+
+- `etiquetas.json` debe contener una lista de 21 nombres únicos en el orden exacto de los índices de entrenamiento.
+- `entrada.json` puede contener `{"formato":"mano_muneca_escala_maxima"}` cuando el entrenamiento haya usado la misma preparación que Copiloto. Copiloto conserva el orden XYZ de MediaPipe, resta el punto de la muñeca y divide cada coordenada por la distancia euclídea máxima entre la muñeca y los 21 puntos. Si el entrenamiento usó otro método, hace falta adaptar la entrada antes de activar la red.
+
+Luego registra la versión `lsc-letras-v1` en el panel **Modelo**, con las métricas y el umbral obtenidos durante la evaluación. Reinicia el backend después de cambiar archivos de una versión en uso, ya que almacena en memoria los modelos cargados. Abre una conversación nueva para que la sesión tome la versión vigente y muestra una sola mano en cada captura. El adaptador conserva el contrato de `/predict` y devuelve 422 cuando el vector contiene cero o dos manos utilizables.
