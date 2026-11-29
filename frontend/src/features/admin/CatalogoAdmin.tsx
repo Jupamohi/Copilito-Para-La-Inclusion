@@ -21,14 +21,14 @@ export function CatalogoAdmin() {
   const entradas = recurso.fase === 'lista' ? recurso.datos.filter(e =>
     e.glosa.toLocaleLowerCase().includes(buscar.trim().toLocaleLowerCase())
   ).sort((a,b) => a.glosa.localeCompare(b.glosa, 'es') * (orden === 'az' ? 1 : -1)) : [];
-  const vista = useRef<HTMLDivElement>(null);
+  const vista = useRef<HTMLDialogElement>(null);
   const sena =
     recurso.fase === 'lista'
       ? recurso.datos.find(({ id }) => id === seleccion)
       : undefined;
 
   useEffect(() => {
-    if (sena) vista.current?.focus();
+    if (sena && !vista.current?.open) vista.current?.showModal();
   }, [sena]);
 
   return (
@@ -54,33 +54,32 @@ export function CatalogoAdmin() {
           <ul className={lista ? 'catalogo-fichas lista' : 'catalogo-fichas'}>
             {entradas.map((entrada) => (
               <li key={entrada.id}>
-                <div className="catalogo-letra" aria-hidden="true">{entrada.glosa.length === 1 ? entrada.glosa : <Icono nombre="mano" />}</div>
+                <button className="catalogo-miniatura" onClick={() => setSeleccion(entrada.id)} aria-label={contenido.verSena(entrada.glosa)}>
+                  <strong aria-hidden="true">{entrada.glosa.length === 1 ? entrada.glosa : <Icono nombre="mano" />}</strong>
+                  <span><Icono nombre="reproducir" /></span>
+                </button>
                 <div><small>{entrada.glosa.length === 1 ? 'Alfabeto LSC' : 'Vocabulario LSC'}</small>
-                <h2>{entrada.glosa}</h2>
-                {entrada.descripcion && <p>{entrada.descripcion}</p>}
-                {entrada.animacion ? (                <button
-                  type="button"
-                  className="boton boton-secundario"
-                  aria-label={contenido.verSena(entrada.glosa)}
-                  onClick={() => {
-                    if (seleccion === entrada.id) vista.current?.focus();
-                    else setSeleccion(entrada.id);
-                  }}
-                >
-                  {contenido.ver}
-                </button>) : <p>Sin animación registrada</p>}</div>
+                  <h2>{entrada.glosa.length === 1 ? 'Letra ' + entrada.glosa : entrada.glosa}</h2>
+                  <p>{entrada.descripcion || (entrada.animacion ? 'Animación registrada' : 'Animación pendiente')}</p>
+                  <div className="catalogo-opciones">
+                    <button type="button" onClick={() => setSeleccion(entrada.id)}><Icono nombre="reproducir" /> Ver animación</button>
+                    <button aria-label={'Revisar ficha de ' + entrada.glosa} onClick={() => setSeleccion(entrada.id)}><Icono nombre="editar" /></button>
+                    <button aria-label={'Más opciones de ' + entrada.glosa} onClick={() => setSeleccion(entrada.id)}><Icono nombre="opciones" /></button>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
           {sena && (
-            <div
-              ref={vista}
-              tabIndex={-1}
-              className="min-w-0 rounded-xl"
-              aria-label={contenido.vista(sena.glosa)}
-                role="group"
-            >
-              <Avatar3D
+            <dialog ref={vista} className="catalogo-detalle" aria-labelledby="titulo-ficha" onClose={() => setSeleccion(undefined)}>
+              <div className="catalogo-detalle-cuerpo"><div className="catalogo-previa"><Icono nombre="persona" /><span>Animación</span></div>
+              <div><small>{sena.glosa.length === 1 ? 'Alfabeto LSC' : 'Vocabulario LSC'}</small>
+                <h2 id="titulo-ficha">{sena.glosa}</h2>
+                <p>{sena.descripcion || 'Seña del modelo vigente.'}</p>
+                <hr /><p>Muestras de entrenamiento: sin recuento disponible</p>
+                <p>Animación: {sena.animacion ? 'Registrada' : 'Pendiente'}</p>
+              </div></div>
+              {sena.animacion && <Avatar3D
                 key={sena.id}
                 frase={sena.glosa}
                 titulo={contenido.vista(sena.glosa)}
@@ -92,8 +91,9 @@ export function CatalogoAdmin() {
                     animacion: sena.animacion,
                   },
                 ]}
-              />
-            </div>
+              />}
+              <button className="boton" onClick={() => vista.current?.close()}>Cerrar ficha</button>
+            </dialog>
           )}
         </div>
       ) : (
