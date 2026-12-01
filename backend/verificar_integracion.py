@@ -8,6 +8,29 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
+OPERACIONES_REQUERIDAS = {
+    ("post", "/consents"),
+    ("post", "/consents/{codigo}/revoke"),
+    ("post", "/letter-reviews"),
+    ("post", "/sessions"),
+    ("patch", "/sessions/{sid}/end"),
+    ("post", "/sessions/{sid}/interventions"),
+    ("get", "/sessions/{sid}/export"),
+    ("post", "/sus"),
+    ("get", "/recognized-signs"),
+    ("get", "/catalog"),
+    ("post", "/translate"),
+    ("post", "/auth/login"),
+    ("get", "/signs"),
+    ("post", "/samples"),
+    ("get", "/model"),
+    ("put", "/model"),
+    ("post", "/predict"),
+    ("post", "/stt"),
+}
+METODOS_HTTP = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
+
+
 def verificar(base, swagger, usuario, clave):
     def llamar(ruta, datos=None, metodo="GET", token=None, esperado=200, cabeceras=None):
         headers = dict(cabeceras or {})
@@ -26,21 +49,32 @@ def verificar(base, swagger, usuario, clave):
             raw = respuesta.read()
             return json.loads(raw) if "json" in respuesta.headers.get("Content-Type", "") else raw.decode()
 
-    with urlopen(swagger + "/docs") as response:
+    with urlopen(swagger + "/docs", timeout=10) as response:
         assert "SwaggerUIBundle" in response.read().decode()
-    with urlopen(swagger + "/openapi.json") as response:
+    with urlopen(swagger + "/openapi.json", timeout=10) as response:
         esquema = json.load(response)
-        assert sum(len(ops) for ops in esquema["paths"].values()) == 15
+    operaciones = {
+        (metodo, ruta.removeprefix("/api/v1"))
+        for ruta, metodos in esquema["paths"].items()
+        if ruta.startswith("/api/v1/")
+        for metodo in metodos.keys() & METODOS_HTTP
+    }
+    faltantes = OPERACIONES_REQUERIDAS - operaciones
+    assert not faltantes, f"Faltan operaciones OpenAPI: {sorted(faltantes)}"
     origen = "http://localhost:5173"
     preflight = Request(swagger + "/api/v1/signs", method="OPTIONS",
                         headers={"Origin": origen, "Access-Control-Request-Method": "GET",
                                  "Access-Control-Request-Headers": "Authorization"})
     with urlopen(preflight, timeout=10) as r:
         assert r.headers["access-control-allow-origin"] == origen
-    print("Swagger UI, CORS y 15 operaciones OpenAPI disponibles")
+    print(f"Swagger UI, CORS y contrato OpenAPI verificados ({len(operaciones)} operaciones)")
     llamar("/signs", esperado=401)
+    llamar("/recognized-signs", esperado=401)
+    assert llamar("/catalog") == [], "La base de ensayo debe estar sin modelo vigente"
+    llamar("/letter-reviews", {}, "POST", esperado=422)
     llamar("/sessions", {"id_participante": "inexistente"}, "POST", esperado=403)
     token = llamar("/auth/login", {"usuario": usuario, "contraseña": clave}, "POST")["token"]
+    assert llamar("/recognized-signs", token=token) == []
     catalogo = llamar("/signs", token=token)
     assert any(s["glosa"] == "HOLA" for s in catalogo)
     p = llamar("/consents", {"alcance": "prueba_integracion", "version_formato": "1"}, "POST", esperado=201)["id_participante"]

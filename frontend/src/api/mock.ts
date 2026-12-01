@@ -184,7 +184,13 @@ export function crearMock({
       return { token: tokenDemo };
     },
     async listarCatalogo() { return []; },
-    async listarReconocibles() { return []; },
+    async listarReconocibles(token) {
+      requerirAdmin(token);
+      return modelo.matriz_confusion.etiquetas.map(glosa => {
+        const sena = catalogo.find(entrada => entrada.glosa === glosa);
+        return sena ? { ...sena } : { id: `modelo:${glosa}`, glosa, descripcion: '', animacion: null };
+      });
+    },
     async listarSenas(token) {
       requerirAdmin(token);
       return catalogo.map((sena) => ({ ...sena }));

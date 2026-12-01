@@ -151,28 +151,19 @@ export function Cierre({ piloto }: { piloto: boolean }) {
       </section>
       <dl className="resumen-datos">
         <div>
-          <span className="resumen-icono"><Icono nombre="calendario" /></span>
-          <div>
-            <dt>{contenido.fecha}</dt>
-            <dd>{fechaValida ? <time dateTime={estado.sesion.inicio}>{fecha.format(inicio)}</time> : contenido.datoNoDisponible}</dd>
-          </div>
+          <dt><span className="resumen-icono" aria-hidden="true"><Icono nombre="calendario" /></span>{contenido.fecha}</dt>
+          <dd>{fechaValida ? <time dateTime={estado.sesion.inicio}>{fecha.format(inicio)}</time> : contenido.datoNoDisponible}</dd>
         </div>
         <div>
-          <span className="resumen-icono"><Icono nombre="reloj" /></span>
-          <div>
-            <dt>{contenido.hora}</dt>
-            <dd>{fechaValida ? <time dateTime={estado.sesion.inicio}>{hora.format(inicio)}</time> : contenido.datoNoDisponible}</dd>
-          </div>
+          <dt><span className="resumen-icono" aria-hidden="true"><Icono nombre="reloj" /></span>{contenido.hora}</dt>
+          <dd>{fechaValida ? <time dateTime={estado.sesion.inicio}>{hora.format(inicio)}</time> : contenido.datoNoDisponible}</dd>
         </div>
         <div>
-          <span className="resumen-icono"><Icono nombre="duracion" /></span>
-          <div>
-            <dt>{cierre.fase === 'finalizada' ? contenido.duracion : 'Duración estimada'}</dt>
-            <dd><span aria-hidden="true">{duracionDigital(duracion)}</span><span className="sr-only">{formatearDuracion(duracion)}</span></dd>
-          </div>
+          <dt><span className="resumen-icono" aria-hidden="true"><Icono nombre="duracion" /></span>{cierre.fase === 'finalizada' ? contenido.duracion : 'Duración estimada'}</dt>
+          <dd><span aria-hidden="true">{duracionDigital(duracion)}</span><span className="sr-only">{formatearDuracion(duracion)}</span></dd>
         </div>
       </dl>
-      <section aria-labelledby="historial-sesion" className="resumen-historial">
+      <section className="resumen-historial">
         <h2 id="historial-sesion"><Icono nombre="chat" /> {contenido.historial}</h2>
         <div className="resumen-registro" role="region" aria-labelledby="historial-sesion" tabIndex={historial.length ? 0 : undefined}>
           {historial.length ? (
