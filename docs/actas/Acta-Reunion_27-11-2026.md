@@ -89,4 +89,4 @@ Definir cómo se va a reconocer la seña (MediaPipe + modelo de IA), seleccionar
 
 Captura del informe de asistencia de Microsoft Teams:
 
-![Informe de asistencia de Teams del 27 de noviembre de 2026](asistencia-teams_27-11-2026.jpeg)
+![Informe de asistencia de Teams del 27 de noviembre de 2026](Informes_de_asistencia/Asistencia_2026-11-27.jpeg)

@@ -78,4 +78,4 @@ Cerrar la tabla de evidencias contra el repositorio, revisar las exigencias del 
 
 Captura del informe de asistencia de Microsoft Teams:
 
-![Informe de asistencia de Teams del 5 de noviembre de 2026](asistencia-teams_05-11-2026.jpeg)
+![Informe de asistencia de Teams del 5 de noviembre de 2026](Informes_de_asistencia/Asistencia_2026-11-05.jpeg)
