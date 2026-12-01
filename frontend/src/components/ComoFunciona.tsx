@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { rutaPublica } from '../lib/rutaPublica';
 import '../styles/como-funciona.css';
 
-const imagenes = '/marca/funcionamiento/';
+const imagenes = rutaPublica('marca/funcionamiento/');
 
 const trazos = {
   ajustes: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
@@ -150,7 +151,7 @@ export function ComoFunciona() {
     <section className="cf-final">
       <h2>¿Listo para comunicarte sin barreras?</h2>
       <Link to="/consentimiento" className="accion">Iniciar conversación <Icono nombre="flecha" /></Link>
-      <img src="/marca/gato-tarjetas.png" alt="" loading="lazy" />
+      <img src={rutaPublica('marca/gato-tarjetas.png')} alt="" loading="lazy" />
       <svg className="cf-ondas" aria-hidden="true" viewBox="0 0 1200 80" preserveAspectRatio="none">
         <path fill="#a6d9bf" d="M0 36C180-4 250 85 450 52S715 20 896 46s203-39 304-30v64H0Z" />
         <path fill="#5fa889" d="M0 63c181-37 234 22 406 10s212-47 424-25 239 12 370-9v41H0Z" />

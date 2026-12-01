@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Avatar3D } from '../../../components/avatar/Avatar3D';
 import { textos } from '../../../i18n/textos';
+import { rutaPublica } from '../../../lib/rutaPublica';
 import { IconoConversacion as Icono } from '../IconoConversacion';
 import { useTurnoVoz } from './useTurnoVoz';
 
@@ -118,7 +119,7 @@ export function TurnoVoz({ sessionId, microfonoId }: { sessionId: string; microf
           />
         ) : (
           <div className="sala-espera">
-            <img src="/marca/gato-tarjetas.png" alt="" />
+            <img src={rutaPublica('marca/gato-tarjetas.png')} alt="" />
             <h3>Esperando traducción</h3>
             <p>Graba y confirma tu mensaje para ver las señas disponibles.</p>
           </div>

@@ -45,8 +45,8 @@
 }
 .banda,.tarjetas,.pie {position:relative}
 .banda::after,.tarjetas::before {content:"";position:absolute;background:center bottom/contain no-repeat;pointer-events:none;z-index:1}
-.banda::after {right:1%;bottom:98%;width:10%;aspect-ratio:112/67;background-image:url('/marca/gato-banda.png')}
-.tarjetas::before {right:3%;bottom:98%;width:10%;aspect-ratio:110/70;background-image:url('/marca/gato-tarjetas.png')}
+.banda::after {right:1%;bottom:98%;width:10%;aspect-ratio:112/67;background-image:url('../assets/marca/gato-banda.png')}
+.tarjetas::before {right:3%;bottom:98%;width:10%;aspect-ratio:110/70;background-image:url('../assets/marca/gato-tarjetas.png')}
 .pie {margin-top:0;border-radius:0;background:linear-gradient(120deg,#184d3d,#08372b);padding-top:28px}
 
 .portada {padding-bottom:30px}

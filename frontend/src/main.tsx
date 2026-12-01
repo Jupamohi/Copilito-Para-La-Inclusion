@@ -7,7 +7,7 @@ import './styles/tokens.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <EstadoProvider><AppRoutes /></EstadoProvider>
     </BrowserRouter>
   </StrictMode>,

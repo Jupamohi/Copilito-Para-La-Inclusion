@@ -4,6 +4,7 @@ import { useEstado } from '../../app/estado';
 import '../../styles/preparacion.css';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
+import { rutaPublica } from '../../lib/rutaPublica';
 import { useSolicitud } from '../../lib/useSolicitud';
 import { AvisoCamara } from './AvisoCamara';
 import { camaraVisible, useCamara } from './useCamara';
@@ -102,7 +103,7 @@ export function Preparacion() {
         <li aria-current="step"><svg aria-hidden="true" viewBox="0 0 26 24"><rect x="1" y="4" width="17" height="16" rx="3" /><path d="m18 10 7-5v14l-7-5Z" /><circle cx="9.5" cy="12" r="3.5" fill="#d8f3e3" stroke="none" /></svg><span>2. Dispositivos</span></li>
         <li><Icono tipo="charla" /><span>3. Conversación</span></li>
       </ol>
-      <div className="intro-dispositivos"><p>{contenido.instrucciones}</p><img src="/marca/gato-camara.png" alt="" /></div>
+      <div className="intro-dispositivos"><p>{contenido.instrucciones}</p><img src={rutaPublica('marca/gato-camara.png')} alt="" /></div>
       <div className="grid gap-3 md:grid-cols-2">
         <label className="grid gap-2">
           <span className="font-semibold">{contenido.elegirCamara}</span>

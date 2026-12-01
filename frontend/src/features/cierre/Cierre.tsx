@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useEstado } from '../../app/estado';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
+import { rutaPublica } from '../../lib/rutaPublica';
 import { useSolicitud } from '../../lib/useSolicitud';
 import { IconoConversacion as Icono } from '../conversacion/IconoConversacion';
 import '../../styles/cierre.css';
@@ -135,7 +136,7 @@ export function Cierre({ piloto }: { piloto: boolean }) {
       </p>
       <img
         className="resumen-gato"
-        src="/marca/gato-resumen.png"
+        src={rutaPublica('marca/gato-resumen.png')}
         alt=""
         width={1616}
         height={973}

@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { useEstado } from '../../app/estado';
+import { rutaPublica } from '../../lib/rutaPublica';
 import { textos } from '../../i18n/textos';
 
 import { IconoConversacion as Icono } from '../conversacion/IconoConversacion';
@@ -34,7 +35,7 @@ export function AreaAdmin() {
             <Icono nombre={icono} /> {titulo}
           </NavLink>
         ))}
-        <figure className="catalogo-lateral"><img src="/marca/gato-libro.png" alt="" /><figcaption>Construyendo un vocabulario sin barreras.</figcaption></figure>
+        <figure className="catalogo-lateral"><img src={rutaPublica('marca/gato-libro.png')} alt="" /><figcaption>Construyendo un vocabulario sin barreras.</figcaption></figure>
         <button
           type="button"
           className="boton boton-secundario sm:ml-auto"

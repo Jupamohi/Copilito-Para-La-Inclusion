@@ -6,6 +6,7 @@ import { ErrorApi } from '../../api/errores';
 import { useEstado } from '../../app/estado';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
+import { rutaPublica } from '../../lib/rutaPublica';
 import { useSolicitud } from '../../lib/useSolicitud';
 import { seccionesAdmin } from './AreaAdmin';
 
@@ -45,7 +46,7 @@ export function AccesoAdmin() {
   return (
     <div className="acceso-admin">
       <div className="presentacion-admin">
-        <img src="/marca/gato-administrador.png" width="1536" height="1024" alt="" />
+        <img src={rutaPublica('marca/gato-administrador.png')} width="1536" height="1024" alt="" />
         <p className="lema-admin">Gestiona la inclusión</p>
         <p>Accede al panel de administración de Copiloto para gestionar el catálogo de señas, las muestras y el modelo.</p>
       </div>

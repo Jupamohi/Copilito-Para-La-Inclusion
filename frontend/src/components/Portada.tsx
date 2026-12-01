@@ -1,10 +1,11 @@
 import { EnlacePrivacidadAcceso } from './EnlacePrivacidadAcceso';
 import { useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { rutaPublica } from '../lib/rutaPublica';
 import '../styles/portada.css';
 
 export function Marca() {
-  return <Link to="/" aria-label="Copiloto, inicio"><img className="marca" src="/marca/copiloto.png" alt="Copiloto" /></Link>;
+  return <Link to="/" aria-label="Copiloto, inicio"><img className="marca" src={rutaPublica('marca/copiloto.png')} alt="Copiloto" /></Link>;
 }
 
 export function Cabecera() {
@@ -24,7 +25,7 @@ export function Pie() {
         <path fill="#cce9dd" d="M0 42 C165 12 216 109 420 73 S734 5 930 49 S1110 23 1200 6 V100 H0Z" />
         <path fill="#9ed5bf" d="M0 71 C170 22 260 50 451 85 S750 39 948 63 S1090 41 1200 27 V100 H0Z" />
       </svg>
-      <img src="/marca/gato-pie.png" alt="" />
+      <img src={rutaPublica('marca/gato-pie.png')} alt="" />
       <svg className="onda-frontal" viewBox="0 0 1200 100" preserveAspectRatio="none">
         <path fill="#164b3b" d="M0 80 C150 36 310 104 542 85 S836 37 1015 58 S1130 47 1200 41 V100 H0Z" />
       </svg>
@@ -66,9 +67,9 @@ export function Portada() {
     <section className="hero"><div><h1 id="portada-titulo" tabIndex={-1}>Comunicación<br />sin barreras</h1>
     <p>El copiloto es un asistente con inteligencia artificial que facilita la comunicación entre <strong>personas sordas y oyentes</strong> en entornos educativos y laborales de Cali.</p>
     <div className="acciones"><Link className="accion" to="/consentimiento">Probar traductor →</Link><Link className="accion suave" to="/#funciones">Ver funciones</Link></div></div>
-    <img src="/marca/manos.png" alt="Dos manos con los puntos de seguimiento de sus articulaciones." /></section>
+    <img src={rutaPublica('marca/manos.png')} alt="Dos manos con los puntos de seguimiento de sus articulaciones." /></section>
     <ul className="banda"><li><IconoPortada nombre="texto" />Señas a texto y voz</li><li><IconoPortada nombre="voz" />Voz a señas</li><li><IconoPortada nombre="grupo" />Conversación por turnos</li></ul>
-    <section className="nosotros" id="nosotros" tabIndex={-1}><img src="/marca/aprendizaje.png" alt="Una niña practica señas con una adulta." />
+    <section className="nosotros" id="nosotros" tabIndex={-1}><img src={rutaPublica('marca/aprendizaje.png')} alt="Una niña practica señas con una adulta." />
     <div><span className="etiqueta">Sobre Copiloto</span><h2>Más que un traductor</h2><p>Dos personas pueden compartir una conversación. Una se expresa con las manos y la otra con la voz. El texto en pantalla permite seguir cada turno.</p><Link className="accion" to="/nosotros">Conocer más →</Link></div>
     <aside id="accesibilidad" tabIndex={-1}><strong>Inclusión educativa</strong><p>Participación en el aula.</p><strong>Accesibilidad</strong><p>Mensajes visuales y sonoros.</p><strong>Apoyo en la conversación</strong><p>Traducción durante cada turno.</p></aside></section>
     <section id="funciones" tabIndex={-1}><h2>Funciones destacadas</h2><p>Herramientas para una comunicación inclusiva, sencilla y en tiempo real.</p><div className="tarjetas">{funciones.map(([icono,titulo,detalle]) => <article key={titulo}><IconoPortada nombre={icono} /><h3>{titulo}</h3><p>{detalle}</p><Link className="flecha" aria-label={`Probar: ${titulo}`} to="/consentimiento">→</Link></article>)}</div></section>

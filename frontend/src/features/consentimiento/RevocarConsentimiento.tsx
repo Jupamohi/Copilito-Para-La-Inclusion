@@ -6,6 +6,7 @@ import type { Api } from '../../api/tipos';
 import { useEstado } from '../../app/estado';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
+import { rutaPublica } from '../../lib/rutaPublica';
 import { useSolicitud } from '../../lib/useSolicitud';
 
 const trazos = {
@@ -81,7 +82,7 @@ export function RevocarConsentimiento() {
       ) : (
         <form className="space-y-4" onSubmit={retirar}>
           <div className="retiro-intro">
-            <img className="retiro-gato" src="/marca/gato-privacidad.png" alt="" />
+            <img className="retiro-gato" src={rutaPublica('marca/gato-privacidad.png')} alt="" />
             <p>Tu privacidad, tu decisión. Puedes retirar tu consentimiento cuando lo desees.</p>
             <aside><IconoRetiro tipo="informacion" /><div><h2>¿Qué sucede al retirar tu consentimiento?</h2>
               <p>Se solicitará la eliminación de tus muestras y recibirás una constancia cuando el servidor confirme la revocación.</p></div></aside>

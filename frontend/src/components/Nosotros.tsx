@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { rutaPublica } from '../lib/rutaPublica';
 import '../styles/historia.css';
 
 const simbolos = {
@@ -41,7 +42,7 @@ export function Nosotros() {
         <p>Somos dos estudiantes de Ingeniería de Sistemas de la Institución Universitaria Antonio José Camacho. En Cali nació nuestro trabajo de grado, Copiloto para la Inclusión.</p>
         <a className="accion" href="#proyecto">Conoce nuestro proyecto <span aria-hidden="true">→</span></a>
       </div>
-      <img src="/marca/historia/equipo.png" alt="Dos gatos de Copiloto conversan en señas y voz frente a un portátil." />
+      <img src={rutaPublica('marca/historia/equipo.png')} alt="Dos gatos de Copiloto conversan en señas y voz frente a un portátil." />
     </header>
     <section id="proyecto" tabIndex={-1}>
       <h2>Nuestro propósito</h2>
@@ -56,9 +57,9 @@ export function Nosotros() {
         <article className="hist-ficha" key={nombre}><span className="hist-avatar" aria-hidden="true">{siglas}</span><div><h3>{nombre}</h3><span className="hist-tag">{rol} · Desarrollador</span><p>Estudiante de Ingeniería de Sistemas · UNIAJC</p></div></article>)}</div>
     </section>
     <section className="hist-cali">
-      <div className="hist-par hist-mascota"><img loading="lazy" src="/marca/historia/jardin.png" alt="" /><div><h2>¿Por qué un gato?</h2><p>Para contar de dónde viene nuestra mascota hay que volver a Cali. El Gato del Río y las gatas que lo acompañan inspiraron a este pequeño compañero.</p></div></div>
+      <div className="hist-par hist-mascota"><img loading="lazy" src={rutaPublica('marca/historia/jardin.png')} alt="" /><div><h2>¿Por qué un gato?</h2><p>Para contar de dónde viene nuestra mascota hay que volver a Cali. El Gato del Río y las gatas que lo acompañan inspiraron a este pequeño compañero.</p></div></div>
       <div className="hist-par">{[['rio','El Gato del Río','Escultura de un gato de bronce entre los árboles de Cali.','Su silueta es parte de la identidad artística de la ciudad donde nació Copiloto.'],['escultura','Las gatas de Cali','Escultura de una gata azul y amarilla en un jardín de Cali.','Su variedad de formas y colores inspiró una mascota que transmite cercanía, empatía y compañía.']].map(([foto,titulo,alt,detalle]) =>
-        <figure key={foto}><img loading="lazy" src={'/marca/historia/'+foto+'.jpg'} alt={alt} /><figcaption><strong>{titulo}</strong>{detalle}</figcaption></figure>)}</div>
+        <figure key={foto}><img loading="lazy" src={rutaPublica(`marca/historia/${foto}.jpg`)} alt={alt} /><figcaption><strong>{titulo}</strong>{detalle}</figcaption></figure>)}</div>
     </section>
     <section><h2>Un proyecto en evolución</h2><div className="hist-limites">{limites.map(([icono,titulo,detalle]) => <article className="hist-ficha" key={titulo}><Icono nombre={icono} /><div><h3>{titulo}</h3><p>{detalle}</p></div></article>)}</div></section>
     <div className="hist-par hist-final"><section><h2>Nuestros próximos pasos</h2><ol>{pasos.map(([titulo,detalle]) => <li key={titulo}><strong>{titulo}</strong><p>{detalle}</p></li>)}</ol></section>

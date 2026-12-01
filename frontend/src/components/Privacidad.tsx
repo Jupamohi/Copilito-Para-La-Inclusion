@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
+import { rutaPublica } from '../lib/rutaPublica';
 import '../styles/privacidad.css';
 
 const trazos = {
@@ -70,7 +71,7 @@ export function Privacidad() {
         <p>En Copiloto creemos que comunicarse sin barreras también significa hacerlo con confianza. Conoce cómo tratamos tus datos y respetamos tus decisiones.</p>
         <Link className="accion" to="#politica-de-privacidad">Conocer política de privacidad <Icono nombre="flecha" /></Link>
       </div>
-      <img src="/marca/gato-escudo-privacidad.png" alt="" />
+      <img src={rutaPublica('marca/gato-escudo-privacidad.png')} alt="" />
     </header>
 
     <section>
@@ -136,7 +137,7 @@ export function Privacidad() {
         <Link className="accion" to="/consentimiento">Leer el consentimiento <Icono nombre="flecha" /></Link>
         <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981">Consultar la Ley 1581 de 2012</a>
       </div>
-      <img src="/marca/gato-tarjetas.png" alt="" loading="lazy" />
+      <img src={rutaPublica('marca/gato-tarjetas.png')} alt="" loading="lazy" />
       <svg className="priv-ondas" aria-hidden="true" viewBox="0 0 1200 92" preserveAspectRatio="none">
         <path fill="#a6dec4" d="M0 57C160-7 236 13 390 57S690 32 804 49s214-86 396-33v76H0Z" />
         <path fill="#75c4a6" d="M0 74C170 9 280 35 435 71S718 43 871 65s182-45 329-31v58H0Z" />

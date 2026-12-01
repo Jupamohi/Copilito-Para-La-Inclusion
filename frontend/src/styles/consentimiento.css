@@ -3,7 +3,7 @@
 .pantalla-consentimiento h1 {font:700 clamp(2.1rem,4.1vw,4rem)/1.06 Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
 .intro-consentimiento {font-size:clamp(1rem,1.45vw,1.3rem);max-width:76ch}
 .datos-consentimiento {position:relative;display:grid;gap:10px;margin-top:44px}
-.datos-consentimiento::before {content:"";position:absolute;right:2%;bottom:calc(100% - 6px);width:clamp(62px,8vw,106px);height:60px;background:url('/marca/gato-banda.png') center bottom/contain no-repeat;pointer-events:none}
+.datos-consentimiento::before {content:"";position:absolute;right:2%;bottom:calc(100% - 6px);width:clamp(62px,8vw,106px);height:60px;background:url('../assets/marca/gato-banda.png') center bottom/contain no-repeat;pointer-events:none}
 .datos-consentimiento p {display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:12px clamp(12px,2vw,28px);border-radius:19px;background:#f3efea;line-height:1.45}
 .datos-consentimiento p:first-child {background:linear-gradient(110deg,#e9eee3,#dae5d5)}
 .datos-consentimiento svg {flex:none;width:46px;height:46px;padding:9px;border-radius:14px;color:#104c37;background:linear-gradient(#f5f6eb,#d8e4cf)}

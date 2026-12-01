@@ -6,6 +6,7 @@ import '../../styles/catalogo.css';
 import { Avatar3D } from '../../components/avatar/Avatar3D';
 import { MarcoPantalla } from '../../components/MarcoPantalla';
 import { textos } from '../../i18n/textos';
+import { rutaPublica } from '../../lib/rutaPublica';
 import { AvisoRecurso, useRecursoAdmin } from './recursos';
 
 const contenido = textos.catalogoAdmin;
@@ -33,7 +34,7 @@ export function CatalogoAdmin() {
 
   return (
     <MarcoPantalla titulo={textos.catalogo} clase="catalogo-panel">
-      <img className="catalogo-mascota" src="/marca/gato-resumen.png" alt="" />
+      <img className="catalogo-mascota" src={rutaPublica('marca/gato-resumen.png')} alt="" />
       <p>Consulta el vocabulario que puede identificar el modelo vigente.</p>
       {recurso.fase !== 'lista' ? (
         <AvisoRecurso estado={recurso} reintentar={reintentar} />

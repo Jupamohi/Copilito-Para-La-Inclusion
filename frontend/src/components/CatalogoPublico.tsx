@@ -4,6 +4,7 @@ import type { Sena } from '../api/tipos';
 import { useEstado } from '../app/estado';
 import { IconoConversacion as Icono } from '../features/conversacion/IconoConversacion';
 import { resolverFuente } from '../lib/avatar/fuentes';
+import { rutaPublica } from '../lib/rutaPublica';
 import { Avatar3D } from './avatar/Avatar3D';
 import '../styles/catalogo-publico.css';
 
@@ -60,7 +61,7 @@ export function CatalogoPublico() {
           <p>Conoce las señas que Copiloto puede identificar en Lengua de Señas Colombiana.</p>
           {senas && <span className="publico-lsc-insignia"><Icono nombre="check" /> {senas.length} {senas.length === 1 ? 'seña disponible' : 'señas disponibles'}</span>}
         </div>
-        <img alt="" src="/marca/gato-catalogo-publico.png" />
+        <img alt="" src={rutaPublica('marca/gato-catalogo-publico.png')} />
       </section>
       <div className="publico-lsc-contenido">
         <section aria-label="Señas disponibles">
@@ -111,7 +112,7 @@ export function CatalogoPublico() {
         </aside>
       </div>
       <section className="publico-lsc-practicar">
-        <img alt="" src="/marca/gato-practicar-catalogo.png" />
+        <img alt="" src={rutaPublica('marca/gato-practicar-catalogo.png')} />
         <div><h2>¿Quieres poner en práctica lo aprendido?</h2><p>Usa la cámara y prueba las señas disponibles.</p></div>
         <Link className="boton boton-secundario" to="/consentimiento"><Icono nombre="camara" /> Probar Copiloto <Icono nombre="atras" /></Link>
       </section>
