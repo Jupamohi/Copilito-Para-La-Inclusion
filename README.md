@@ -3,13 +3,23 @@
 Prototipo web para apoyar la comunicación entre personas sordas y oyentes mediante Lengua de Señas Colombiana (LSC), texto y voz. El proyecto combina un frontend en React con una API en FastAPI y PostgreSQL para gestionar consentimiento, sesiones, reconocimiento, traducción, administración y evaluación piloto.
 
 > Proyecto de grado en desarrollo, con enfoque en accesibilidad e inclusión comunicativa en contextos educativos y laborales de Cali, Colombia.
+>
+> **Nota sobre el despliegue público:** la instancia publicada en GitHub Pages corresponde exclusivamente al frontend, compilado como sitio estático y ejecutado en modo *mock* (datos en memoria). No mantiene conectividad con la API FastAPI ni con la base de datos PostgreSQL; por consiguiente, no representa el estado actual de la persistencia, la lógica de negocio del backend ni el comportamiento integrado extremo a extremo del sistema. Para el cierre del corte y semestre actual, la ejecución de referencia es local. La publicación en GitHub Pages se conserva como evidencia de avance del frontend.
 
 ## Estado actual
 
-El repositorio incluye un prototipo funcional con dos modos de ejecución:
+El repositorio incluye un prototipo funcional con dos modalidades de ejecución:
 
-- **Mock (`VITE_USE_MOCK=true`)**: ejecuta el flujo completo en memoria desde el frontend, útil para demos y despliegues estáticos.
-- **HTTP (`VITE_USE_MOCK=false`)**: conecta el frontend con la API FastAPI y la base PostgreSQL.
+- **Mock (`VITE_USE_MOCK=true`)**: ejecuta el flujo desde el frontend con datos simulados en memoria. Es útil para demostraciones de interfaz y para el despliegue estático, pero no ejerce persistencia real ni servicios de backend.
+- **Integrado local (`VITE_USE_MOCK=false`)**: conecta el frontend con la API FastAPI y la base de datos PostgreSQL. Esta es la modalidad de referencia para validar el comportamiento funcional actual del sistema.
+
+### Alcance del despliegue en GitHub Pages
+
+- **Contenido publicado:** únicamente la capa de presentación (frontend).
+- **Conectividad:** sin integración con FastAPI, PostgreSQL, autenticación administrativa real, STT, clasificación remota ni persistencia de sesiones en base de datos.
+- **Fuente de datos:** mock en memoria durante la sesión del navegador.
+- **Finalidad:** evidencia de avance y validación visual/navegacional del frontend.
+- **Limitación:** no debe interpretarse como reflejo fiel del estado actual del backend, del esquema de datos, de la configuración de modelos ni del flujo integrado en producción/local completo.
 
 ### Capacidades implementadas
 
@@ -217,7 +227,18 @@ Prefijo: `/api/v1`. La documentación interactiva está disponible en `http://12
 
 ## Despliegue del frontend en GitHub Pages
 
-El frontend puede desplegarse como sitio estático desde este repositorio sin moverlo a la raíz. Se agregó un workflow de GitHub Actions en `.github/workflows/deploy-frontend-pages.yml`.
+El frontend puede publicarse como sitio estático desde este repositorio sin moverlo a la raíz. Se agregó un workflow de GitHub Actions en `.github/workflows/deploy-frontend-pages.yml`.
+
+### Naturaleza del despliegue
+
+Esta publicación tiene carácter **demostrativo y no integrado**. La instancia en GitHub Pages expone únicamente artefactos estáticos del frontend y opera con `VITE_USE_MOCK=true`; en consecuencia:
+
+- No consume la API FastAPI ni establece conexión con PostgreSQL.
+- No persiste datos reales de participantes, consentimientos, sesiones, muestras o métricas.
+- No refleja el estado operativo del backend, las migraciones, los modelos configurados ni el comportamiento transaccional del sistema.
+- Las interacciones observadas en Pages corresponden a comportamiento simulado en cliente y no deben tomarse como evidencia de integración extremo a extremo.
+
+Para el cierre del corte y semestre actual, el entorno de ejecución validado es **local** (frontend + FastAPI + PostgreSQL). Como trabajo futuro, se contempla habilitar una arquitectura desplegada donde el frontend público consuma servicios backend disponibles —ya sea en infraestructura remota o mediante una API local accesible desde el cliente, según las restricciones de red y seguridad definidas—.
 
 ### Cómo activarlo
 
@@ -225,13 +246,13 @@ El frontend puede desplegarse como sitio estático desde este repositorio sin mo
 2. En **Build and deployment**, selecciona **Source: GitHub Actions**.
 3. Haz push a `main` o ejecuta manualmente el workflow **Deploy frontend to GitHub Pages**.
 
-### Notas importantes
+### Consideraciones técnicas
 
-- El workflow compila con `VITE_USE_MOCK=true` para que la demo funcione sin backend.
+- El workflow compila con `GITHUB_PAGES=true`, `VITE_USE_MOCK=true` y `VITE_PILOT_MODE=false`.
 - `vite.config.ts` usa `base: '/Copilito-Para-La-Inclusion/'` cuando `GITHUB_PAGES=true`.
 - El router usa `basename={import.meta.env.BASE_URL}` para soportar el subpath de Pages.
 - Se genera `404.html` como fallback SPA.
-- Para un despliegue conectado a backend real, no uses GitHub Pages estático sin configurar una API HTTPS accesible y CORS/`VITE_API_BASE_URL` apropiados.
+- Para una integración real desde Pages, sería necesario exponer un backend HTTPS con CORS, configuración de `VITE_API_BASE_URL`, políticas de autenticación, gestión segura de secretos y una estrategia de persistencia adecuada; esto no forma parte del despliegue estático actual.
 
 ## Scripts útiles
 
