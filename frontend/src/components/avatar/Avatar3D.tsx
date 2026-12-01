@@ -63,10 +63,12 @@ export function Avatar3D({
   frase,
   secuencia,
   titulo = contenido.titulo,
+  encuadre = 'general',
 }: {
   frase: string;
   secuencia: readonly Palabra[];
   titulo?: string;
+  encuadre?: 'general' | 'torso';
 }) {
   const pasoAPaso = useMovimientoReducido();
   const [cola, cambiar] = useReducer(reducirCola, pasoAPaso, iniciarCola);
@@ -178,6 +180,7 @@ export function Avatar3D({
                     alIniciar={alIniciar}
                     bajarCalidad={bajarCalidad}
                     calidadBaja={calidadBaja}
+                    encuadre={encuadre}
                     enMarcha={enMarcha}
                     paso={{
                       glosa,

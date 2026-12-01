@@ -22,6 +22,7 @@ export async function iniciarGrabacion(
   entregar: (audio: Blob) => void,
   alFallar: (error: ErrorGrabacion) => void,
   alAbrirMicrofono?: (nombre: string) => void,
+  microfonoId: string | null = null,
 ) {
   const media = navigator.mediaDevices;
   if (!media?.getUserMedia || typeof MediaRecorder !== 'function') {
@@ -31,10 +32,13 @@ export async function iniciarGrabacion(
 
   let medio: MediaStream;
   try {
-    medio = await media.getUserMedia({ audio: true, video: false });
+    medio = await media.getUserMedia({
+      audio: microfonoId ? { deviceId: { exact: microfonoId } } : true,
+      video: false,
+    });
   } catch (error) {
     if (error instanceof DOMException) {
-      if (error.name === 'NotFoundError')
+      if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError')
         throw new ErrorGrabacion('microfonoNoDisponible');
       if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
         throw new ErrorGrabacion('microfonoDenegado');

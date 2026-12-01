@@ -40,7 +40,6 @@ export function useCamara(
   });
   const [dispositivos, setDispositivos] = useState<MediaDeviceInfo[]>([]);
   const [nombreCamara, setNombreCamara] = useState('');
-  const [microfonoPrevisto, setMicrofonoPrevisto] = useState('');
   const [dispositivoActivo, setDispositivoActivo] = useState<string | null>(
     null,
   );
@@ -119,8 +118,6 @@ export function useCamara(
           .enumerateDevices()
           .then((registrados) => {
             if (activo && medio === captura) {
-              const entradas = registrados.filter((d) => d.kind === 'audioinput');
-              setMicrofonoPrevisto((entradas.find((d) => d.deviceId === 'default') ?? entradas[0])?.label ?? '');
               setDispositivos(
                 registrados.filter(
                   (dispositivo) => dispositivo.kind === 'videoinput',
@@ -188,5 +185,5 @@ export function useCamara(
     dispositivos[0]?.deviceId ??
     '';
   const progresoMano = estado.fase === 'evaluada' ? Math.round(100 * estado.lecturas / lecturasNecesarias) : 0;
-  return { video, estado, progresoMano, dispositivos, seleccion, abrir, nombreCamara, microfonoPrevisto };
+  return { video, estado, progresoMano, dispositivos, seleccion, abrir, nombreCamara };
 }

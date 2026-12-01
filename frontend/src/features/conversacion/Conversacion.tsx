@@ -90,7 +90,7 @@ function SesionConversacion({ sessionId }: { sessionId: string }) {
           (senas ? (
             <TurnoSena sessionId={sessionId} camaraId={estado.camaraId} />
           ) : (
-            <TurnoVoz sessionId={sessionId} />
+            <TurnoVoz sessionId={sessionId} microfonoId={estado.microfonoId} />
           ))}
         <div className="sala-inferior">
           <aside className="sala-tarjeta sala-consejos" aria-label="Consejos">

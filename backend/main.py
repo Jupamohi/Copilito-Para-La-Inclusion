@@ -156,6 +156,18 @@ def catalogo(db):
 
 @api.get("/recognized-signs", response_model=list[Sena])
 def reconocibles(admin: int = Depends(administrador)):
+    return _senas_del_modelo()
+
+
+@api.get("/catalog", response_model=list[Sena])
+def catalogo_publico():
+    return [
+        {**sena, "id": sena["glosa"]}
+        for sena in _senas_del_modelo()
+    ]
+
+
+def _senas_del_modelo():
     from motores import clasificador, directorio_modelo
     with conexion() as db:
         version = db.execute("SELECT nombre FROM version_modelo WHERE vigente").fetchone()

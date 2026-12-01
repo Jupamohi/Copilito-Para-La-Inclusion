@@ -1,3 +1,5 @@
+import { hablarConVozIncluida } from './tts-local';
+
 export type EstadoVoz =
   | 'preparando'
   | 'reproduciendo'
@@ -18,8 +20,10 @@ export function hablarEnEspanol(
 ) {
   const sintesis = window.speechSynthesis;
   if (!sintesis || typeof window.SpeechSynthesisUtterance !== 'function') {
-    actualizar('noDisponible');
-    return;
+    return hablarConVozIncluida(texto, actualizar);
+  }
+  if (typeof window.AudioContext === 'function' && !elegirVoz(sintesis.getVoices())) {
+    return hablarConVozIncluida(texto, actualizar);
   }
 
   let cerrada = false;

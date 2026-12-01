@@ -6,9 +6,9 @@ import { useTurnoVoz } from './useTurnoVoz';
 
 const contenido = textos.voz;
 
-export function TurnoVoz({ sessionId }: { sessionId: string }) {
+export function TurnoVoz({ sessionId, microfonoId }: { sessionId: string; microfonoId: string | null }) {
   const { estado, nombreMicrofono, hablar, detener, confirmar, repetir } =
-    useTurnoVoz(sessionId);
+    useTurnoVoz(sessionId, microfonoId);
   const botonDetener = useRef<HTMLButtonElement>(null);
   const revision = useRef<HTMLHeadingElement>(null);
   const microfono =

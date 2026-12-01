@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useEstado } from '../../app/estado';
 import '../../styles/preparacion.css';
@@ -26,7 +27,7 @@ export function Preparacion() {
   const {
     video,
     estado: camara, progresoMano,
-    dispositivos, nombreCamara, microfonoPrevisto,
+    dispositivos, nombreCamara,
     seleccion,
     abrir,
   } = useCamara(estado.camaraId);
@@ -35,6 +36,42 @@ export function Preparacion() {
   const mostrarVideo = camaraVisible(camara);
   const puedeIniciar = progresoMano === 100;
   const falloCamara = !mostrarVideo && camara.fase !== 'solicitando';
+  const [microfono, elegirMicrofono] = useState(estado.microfonoId ?? '');
+  const [microfonos, listarMicrofonos] = useState<MediaDeviceInfo[]>([]);
+  const permisoMicrofono = useSolicitud();
+  const media = navigator.mediaDevices;
+
+  useEffect(() => {
+    let vigente = true;
+    async function enumerar() {
+      try {
+        const lista = await media?.enumerateDevices();
+        if (vigente) listarMicrofonos(lista?.filter(d =>
+          d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'
+        ) ?? []);
+      } catch {
+        // El dispositivo predeterminado sigue disponible en el turno de voz.
+      }
+    }
+    void enumerar();
+    media?.addEventListener?.('devicechange', enumerar);
+    return () => {
+      vigente = false;
+      media?.removeEventListener?.('devicechange', enumerar);
+    };
+  }, [media, mostrarVideo]);
+
+  function mostrarMicrofonos() {
+    void permisoMicrofono.ejecutar(async () => {
+      const stream = await media.getUserMedia({ audio: true, video: false });
+      try {
+        const lista = await media.enumerateDevices();
+        return lista.filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+      } finally {
+        stream.getTracks().forEach(pista => pista.stop());
+      }
+    }, listarMicrofonos);
+  }
 
   function iniciarSesion() {
     const participante = estado.participante;
@@ -44,6 +81,7 @@ export function Preparacion() {
         type: 'sesion',
         sesion: estado.sesion,
         camaraId: seleccion || null,
+        microfonoId: microfono || null,
       });
       void navigate('/conversacion');
       return;
@@ -51,7 +89,7 @@ export function Preparacion() {
     void ejecutar(
       () => api.iniciarSesion(participante),
       (sesion) => {
-        dispatch({ type: 'sesion', sesion, camaraId: seleccion || null });
+        dispatch({ type: 'sesion', sesion, camaraId: seleccion || null, microfonoId: microfono || null });
         void navigate('/conversacion');
       },
     );
@@ -65,23 +103,45 @@ export function Preparacion() {
         <li><Icono tipo="charla" /><span>3. Conversación</span></li>
       </ol>
       <div className="intro-dispositivos"><p>{contenido.instrucciones}</p><img src="/marca/gato-camara.png" alt="" /></div>
-      {dispositivos.length > 1 && (
+      <div className="grid gap-3 md:grid-cols-2">
         <label className="grid gap-2">
           <span className="font-semibold">{contenido.elegirCamara}</span>
           <select
             className="campo"
             value={seleccion}
             disabled={cargando || camara.fase === 'solicitando'}
-            onChange={(evento) => abrir(evento.target.value)}
+            onChange={(evento) => abrir(evento.target.value || null)}
           >
-            {dispositivos.map((dispositivo, indice) => (
+            <option value="">Cámara predeterminada</option>
+            {seleccion && !dispositivos.some(d => d.deviceId === seleccion) &&
+              <option value={seleccion}>{nombreCamara || 'Cámara seleccionada'}</option>}
+            {dispositivos.filter(d => d.deviceId).map((dispositivo, indice) => (
               <option value={dispositivo.deviceId} key={dispositivo.deviceId}>
                 {dispositivo.label || contenido.camaraSinNombre(indice + 1)}
               </option>
             ))}
           </select>
         </label>
-      )}
+        <div>
+          <label className="grid gap-2">
+            <span className="font-semibold">Elegir micrófono</span>
+            <select className="campo" value={microfono} disabled={cargando || permisoMicrofono.cargando}
+              onChange={evento => elegirMicrofono(evento.target.value)}>
+              <option value="">Micrófono predeterminado</option>
+              {microfono && !microfonos.some(d => d.deviceId === microfono) &&
+                <option value={microfono}>Micrófono seleccionado no disponible</option>}
+              {microfonos.map((d, indice) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Micrófono ${indice + 1}`}</option>)}
+            </select>
+          </label>
+          {typeof media?.getUserMedia === 'function' && typeof media?.enumerateDevices === 'function' && !microfonos.some(d => d.label) && (
+            <button type="button" className="boton boton-secundario mt-2" onClick={mostrarMicrofonos}
+              disabled={cargando || permisoMicrofono.cargando}>
+              {permisoMicrofono.cargando ? 'Consultando micrófonos…' : 'Permitir acceso para ver los micrófonos'}
+            </button>
+          )}
+          {permisoMicrofono.error && <p role="alert">El navegador no pudo mostrar los micrófonos. Revisa el permiso de audio.</p>}
+        </div>
+      </div>
       <div className="paneles-dispositivo"><section><h2><Icono tipo="camara" />Vista de la cámara</h2>
       <video
         ref={video}
@@ -97,7 +157,7 @@ export function Preparacion() {
       <section><h2>Comprobación de dispositivos</h2>
         <dl className="comprobaciones">
           <div className={falloCamara ? 'fallo' : ''}><dt><Icono tipo="camara" />Cámara</dt><dd>{mostrarVideo ? (nombreCamara || dispositivos.find((d) => d.deviceId === seleccion)?.label || 'Activa · nombre no disponible') : camara.fase === 'denegada' ? 'Permiso bloqueado' : falloCamara ? 'Vista no disponible' : 'Esperando permiso'}</dd></div>
-          <div><dt><Icono tipo="microfono" />Micrófono</dt><dd>{microfonoPrevisto || 'Micrófono predeterminado del dispositivo'}<br />Se solicitará en el turno de voz</dd></div>
+          <div><dt><Icono tipo="microfono" />Micrófono</dt><dd>{microfono ? (microfonos.find(d => d.deviceId === microfono)?.label || 'Micrófono seleccionado') : 'Micrófono predeterminado del dispositivo'}<br />Se usará en el turno de voz</dd></div>
           <div><dt><Icono tipo="manos" />Detección de manos</dt><dd>{evaluada ? (camara.manos ? 'Manos visibles' : (puedeIniciar ? 'Comprobación completada' : 'Buscando manos')) : camara.fase === 'detectorNoDisponible' ? 'Detector no disponible' : mostrarVideo ? 'Preparando detector' : 'Esperando cámara'}</dd>
             <dd className="progreso-mano">
               <div><progress aria-label="Detección estable de la mano" max={100} value={progresoMano} /><strong>{progresoMano}%</strong></div>

@@ -1,6 +1,7 @@
 import { Cabecera, Pie, Portada } from '../components/Portada';
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { Privacidad } from '../components/Privacidad';
+import { CatalogoPublico } from '../components/CatalogoPublico';
 import { ComoFunciona } from '../components/ComoFunciona';
 import { Nosotros } from '../components/Nosotros';
 import { MarcoPantalla } from '../components/MarcoPantalla';
@@ -71,6 +72,7 @@ export function AppRoutes({
       <Route element={<Layout />}>
         <Route index element={<Portada />} />
         <Route path="nosotros" element={<Nosotros />} />
+        <Route path="catalogo" element={<CatalogoPublico />} />
         <Route path="como-funciona" element={<ComoFunciona />} />
         <Route path="privacidad" element={<Privacidad />} />
         <Route path="consentimiento" element={<Bienvenida />} />

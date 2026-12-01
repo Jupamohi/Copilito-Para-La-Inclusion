@@ -72,6 +72,7 @@ export interface Api {
   ): Promise<{ id: string }>;
   exportarSesion(id: string): Promise<string>;
   iniciarSesionAdmin(datos: Credenciales): Promise<{ token: string }>;
+  listarCatalogo(signal?: AbortSignal): Promise<Sena[]>;
   listarReconocibles(token: string): Promise<Sena[]>;
   listarSenas(token: string): Promise<Sena[]>;
   cargarMuestra(token: string, datos: Muestra): Promise<{ id: string }>;

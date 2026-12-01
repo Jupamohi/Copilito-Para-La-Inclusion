@@ -66,6 +66,18 @@ it('pide solo audio, entrega un Blob una vez y libera la pista al detener', asyn
   expect(pista.stop).toHaveBeenCalledTimes(1);
 });
 
+it('solicita explícitamente el micrófono elegido', async () => {
+  const { getUserMedia } = preparar();
+  const detener = await iniciarGrabacion(
+    new AbortController().signal, vi.fn(), vi.fn(), undefined, 'microfono-usb',
+  );
+  expect(getUserMedia).toHaveBeenCalledExactlyOnceWith({
+    audio: { deviceId: { exact: 'microfono-usb' } },
+    video: false,
+  });
+  detener();
+});
+
 it('suelta la pista y descarta el audio si se cancela el turno', async () => {
   const { pista } = preparar();
   const control = new AbortController();

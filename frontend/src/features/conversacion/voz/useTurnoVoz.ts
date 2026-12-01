@@ -7,7 +7,7 @@ import { inicialVoz, reducirVoz } from './maquina';
 
 const contenido = textos.voz;
 
-export function useTurnoVoz(sessionId: string) {
+export function useTurnoVoz(sessionId: string, microfonoId: string | null = null) {
   const { api, dispatch } = useEstado();
   const [estado, cambiar] = useReducer(reducirVoz, inicialVoz);
   const [nombreMicrofono, setNombreMicrofono] = useState('');
@@ -83,6 +83,7 @@ export function useTurnoVoz(sessionId: string) {
           fallar(error, control);
         },
         setNombreMicrofono,
+        microfonoId,
       );
       if (!control.signal.aborted) {
         detenerGrabacion.current = detener;

@@ -18,6 +18,7 @@ type Estado = {
   sesionAdminVencida: boolean;
   sesion: Sesion | null;
   camaraId: string | null;
+  microfonoId: string | null;
   intervencionesPendientes: readonly Intervencion[];
   intervencionesRegistradas: readonly (Intervencion & { id: string })[];
   cierre: CierreSesion;
@@ -27,7 +28,7 @@ type Estado = {
 type Accion =
   | { type: 'consentimiento'; participante: string | null }
   | { type: 'consentimientoRevocado'; participante: string }
-  | { type: 'sesion'; sesion: Sesion; camaraId: string | null }
+  | { type: 'sesion'; sesion: Sesion; camaraId: string | null; microfonoId?: string | null }
   | { type: 'nuevaSesion' }
   | { type: 'cierre'; sesionId: string; cierre: CierreSesion }
   | {
@@ -50,6 +51,7 @@ const datosInicialesSesion: Pick<
   Estado,
   | 'sesion'
   | 'camaraId'
+  | 'microfonoId'
   | 'intervencionesPendientes'
   | 'intervencionesRegistradas'
   | 'cierre'
@@ -57,6 +59,7 @@ const datosInicialesSesion: Pick<
 > = {
   sesion: null,
   camaraId: null,
+  microfonoId: null,
   intervencionesPendientes: [],
   intervencionesRegistradas: [],
   cierre: { fase: 'abierta' },
@@ -93,6 +96,7 @@ function reducir(estado: Estado, accion: Accion): Estado {
           : datosInicialesSesion),
         sesion: accion.sesion,
         camaraId: accion.camaraId,
+        microfonoId: accion.microfonoId ?? null,
       };
     case 'cierre':
       return estado.sesion?.session_id === accion.sesionId

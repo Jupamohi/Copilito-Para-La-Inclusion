@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   AnimationMixer,
   BufferGeometry,
@@ -60,6 +61,7 @@ function ReproductorGLTF({
   informarDuracion: PasoAnimado['informarDuracion'];
   usarGestoGenerico: PasoAnimado['usarGestoGenerico'];
 }) {
+  const invalidate = useThree((estado) => estado.invalidate);
   const [actual, setActual] = useState<{
     modelo: GLTF;
     mezclador: AnimationMixer;
@@ -109,6 +111,7 @@ function ReproductorGLTF({
         const accion = mezclador.clipAction(clip).setLoop(LoopOnce, 1);
         accion.clampWhenFinished = true;
         accion.play();
+        mezclador.update(0);
         setActual({ modelo, mezclador, accion });
         informarDuracion(clip.duration * 1000);
       } catch {
@@ -127,7 +130,7 @@ function ReproductorGLTF({
     };
   }, [fuente.clip, fuente.url, informarDuracion, usarGestoGenerico]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!actual) return;
     const { mezclador, accion } = actual;
     // Reanudar la acción permite volver a un punto anterior al repetir o pausar.
@@ -135,13 +138,10 @@ function ReproductorGLTF({
     mezclador.setTime(
       Math.min(tempo / 1000, Math.max(0, accion.getClip().duration - 0.001)),
     );
-  }, [actual, tempo]);
+    invalidate();
+  }, [actual, tempo, invalidate]);
 
-  return actual ? (
-    <primitive object={actual.modelo.scene} dispose={null} />
-  ) : (
-    <FiguraAvatar pose={{}} />
-  );
+  return actual ? <primitive object={actual.modelo.scene} dispose={null} /> : null;
 }
 
 function ReproductorPoses({
@@ -178,7 +178,7 @@ function ReproductorPoses({
     void cargar();
     return () => control.abort();
   }, [url, informarDuracion, usarGestoGenerico]);
-  return <FiguraAvatar pose={interpolarPose(fotogramas, tiempoMs)} />;
+  return fotogramas.length ? <FiguraAvatar pose={interpolarPose(fotogramas, tiempoMs)} /> : null;
 }
 
 export const Reproductor3D: AnimationPlayer3D = (paso) => {

@@ -183,6 +183,7 @@ export function crearMock({
       adminAutenticado = true;
       return { token: tokenDemo };
     },
+    async listarCatalogo() { return []; },
     async listarReconocibles() { return []; },
     async listarSenas(token) {
       requerirAdmin(token);

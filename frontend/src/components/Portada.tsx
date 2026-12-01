@@ -12,7 +12,7 @@ export function Cabecera() {
   const ocultarProbar = /^\/(consentimiento|preparacion|conversacion|cierre)\/*$/i.test(pathname);
   return <header className="barra"><div className="ancho fila">
     <Marca />
-    <nav aria-label="Principal"><Link to="/">Inicio</Link><NavLink to="/como-funciona">Cómo funciona</NavLink><NavLink to="/nosotros">Nosotros</NavLink><NavLink to="/privacidad">Privacidad</NavLink></nav>
+    <nav aria-label="Principal"><Link to="/">Inicio</Link><NavLink to="/como-funciona">Cómo funciona</NavLink><NavLink className="enlace-catalogo" to="/catalogo">Catálogo de señas</NavLink><NavLink to="/nosotros">Nosotros</NavLink><NavLink to="/privacidad">Privacidad</NavLink></nav>
     {!ocultarProbar && <Link className="accion" to="/consentimiento">Probar <span aria-hidden="true">→</span></Link>}
   </div></header>;
 }
